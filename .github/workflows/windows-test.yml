@@ -87,6 +87,8 @@ jobs:
           NOTES
           if gh release view "$tag" --repo "$REPO" > /dev/null 2>&1; then
             say "release $tag is there, it is replaced"
+            # The tag follows the code the file was built from, so the release and the commit agree.
+            gh api -X PATCH "repos/$REPO/git/refs/tags/$tag" -F sha="$SHA" -F force=true > /dev/null
             gh release edit "$tag" --repo "$REPO" --title 'Windows test build' --notes-file test-notes.md --prerelease 2>&1
             gh release upload "$tag" "$exe" --clobber --repo "$REPO" 2>&1
           else

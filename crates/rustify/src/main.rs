@@ -624,6 +624,7 @@ impl App for Rustify {
         // Where a launch stops is worth knowing when the window never appears.
         static FIRST_FRAME: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
         if FIRST_FRAME.swap(false, std::sync::atomic::Ordering::Relaxed) {
+            DREW_A_WINDOW.store(true, std::sync::atomic::Ordering::Relaxed);
             trace(format!("the first frame is drawn, {} ms of it", info.ui_ms.round()));
         }
         ctx.request_repaint_after(Duration::from_millis(400));
@@ -944,6 +945,19 @@ fn report_panics() {
     }));
 }
 
+/// Whether the window was ever drawn, so a copy that stops before it can say so.
+static DREW_A_WINDOW: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// A window that closes the moment it says why is no better than no window at all.
+#[cfg(feature = "console")]
+fn hold_the_console(reason: &str) {
+    eprintln!();
+    eprintln!("{reason}");
+    eprintln!("Press Enter to close this window.");
+    let mut line = String::new();
+    let _ = std::io::stdin().read_line(&mut line);
+}
+
 /// The steps of a launch, written down by the builds made to be looked at (`--features console`),
 /// so a copy that stops without a word leaves one behind.
 fn trace(step: impl AsRef<str>) {
@@ -989,6 +1003,13 @@ fn main() {
         report_startup_error(&error);
     }
     trace("the program ended");
+    #[cfg(feature = "console")]
+    if !DREW_A_WINDOW.load(std::sync::atomic::Ordering::Relaxed) {
+        hold_the_console(concat!(
+            "Rustify stopped before it opened a window. Everything above is also in ",
+            "startup.log, crash.log and startup-error.log, next to its settings."
+        ));
+    }
 }
 
 struct Desk {

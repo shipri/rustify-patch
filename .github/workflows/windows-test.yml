@@ -105,8 +105,12 @@ jobs:
           A portable build of Rustify $version, from a branch that is not in a release yet, to try on Windows.
 
           - One file and no installer: $name. Double-click it.
+          - This is a test copy, so it keeps a small black window of text beside the player and writes down
+            every step of the launch. If the player never appears, that window stays open and says why.
+            The same steps are in startup.log, crash.log and startup-error.log in %LOCALAPPDATA%\rustify.
           - It is not signed, so Windows SmartScreen asks once: More info, then Run anyway.
-          - It keeps its settings where the installed version does, and can lie next to it.
+          - Only one Rustify runs at a time and it keeps its settings in the same place: if an installed copy
+            is open, this one stops and says so in its window. Close the other copy first.
 
           Built from commit ${SHA:0:7} on $(date -u '+%Y-%m-%d %H:%M') UTC.
           NOTES

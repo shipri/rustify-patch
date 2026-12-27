@@ -283,7 +283,7 @@ impl Desk {
         // for a flat window as well.
         let glass = skin == Skin::Glass;
         css::set_glow(!glass || self.extra.theme_switch("corner-glow"));
-        let asked = if glass && !self.extra.theme_switch("gradient") { 1. } else { 0. };
+        let asked: f32 = if glass && !self.extra.theme_switch("gradient") { 1. } else { 0. };
         css::set_flat(asked.max(css::active().bg_flat.unwrap_or(0.)));
         // The buttons of the window are drawn again by whoever has room for them.
         chrome::set_bar(None);

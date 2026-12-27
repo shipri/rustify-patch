@@ -185,7 +185,8 @@ impl Desk {
         // The gradient from the top down can go, as the file can say it too.
         let flat = theme.colors.bg_flat.is_some_and(|v| v >= 0.5);
         let label = tr("Gradient background");
-        if toggle_in(ui, setting_row(ui, label, 52.), label, !flat) {
+        let row = setting_row(ui, label, 52.);
+        if toggle_in(ui, row, label, !flat) {
             css = Some(with_var(&theme.css, "--bg-flat", (!flat).then_some("1")))
         }
         if let Some(css) = css {

@@ -52,19 +52,28 @@ jobs:
           $exe = Get-ChildItem dist/windows/*-windows-x86_64.exe | Where-Object { $_.Name -notlike '*-Setup.exe' } | Select-Object -First 1
           $say = [Collections.Generic.List[string]]::new()
           $say.Add("running $($exe.FullName), $([math]::Round($exe.Length / 1MB)) MB")
-          $started = Get-Date
-          $p = Start-Process -FilePath $exe.FullName -PassThru -RedirectStandardOutput run.out.txt -RedirectStandardError run.err.txt
-          if ($p.WaitForExit(45000)) {
-            $say.Add("it stopped on its own after $([math]::Round(((Get-Date) - $started).TotalSeconds)) s, with $($p.ExitCode)")
-          } else {
-            $say.Add("it was still running after 45 s, so it was stopped: the window was there")
-            $p.Kill()
-            $p.WaitForExit(10000) | Out-Null
+          # Once as it comes, and once with the renderer forced on, which a runner with only a software
+          # adapter otherwise never reaches.
+          foreach ($go in @(
+            @{ title = 'as it comes'; out = 'run.out.txt'; err = 'run.err.txt'; force = $null },
+            @{ title = 'with the renderer forced on'; out = 'forced.out.txt'; err = 'forced.err.txt'; force = '1' }
+          )) {
+            $env:RUST_GLASS_FORCE_GPU = $go.force
+            $started = Get-Date
+            $p = Start-Process -FilePath $exe.FullName -PassThru -RedirectStandardOutput $go.out -RedirectStandardError $go.err
+            if ($p.WaitForExit(45000)) {
+              $say.Add("[$($go.title)] it stopped on its own after $([math]::Round(((Get-Date) - $started).TotalSeconds)) s, with $($p.ExitCode)")
+            } else {
+              $say.Add("[$($go.title)] it was still running after 45 s, so it was stopped: the window was there")
+              $p.Kill()
+              $p.WaitForExit(10000) | Out-Null
+            }
+            $say.Add("[$($go.title)] it said:")
+            $say.AddRange([string[]]@(Get-Content $go.err -ErrorAction SilentlyContinue))
+            Remove-Item "$env:LOCALAPPDATA\rustify\startup.log" -ErrorAction SilentlyContinue
           }
+          $env:RUST_GLASS_FORCE_GPU = $null
           foreach ($part in @(
-            @{ title = 'out'; path = 'run.out.txt' },
-            @{ title = 'err'; path = 'run.err.txt' },
-            @{ title = 'startup'; path = "$env:LOCALAPPDATA\rustify\startup.log" },
             @{ title = 'crash'; path = "$env:LOCALAPPDATA\rustify\crash.log" },
             @{ title = 'startup error'; path = "$env:LOCALAPPDATA\rustify\startup-error.log" }
           )) {

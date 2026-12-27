@@ -622,8 +622,12 @@ impl<A: App> Host<A> {
         };
         crate::steps::note("the graphics stack is chosen");
         let info = gpu.adapter.get_info();
-        self.ctx.paint.software = info.device_type == wgpu::DeviceType::Cpu
-            || info.name.contains("Microsoft Basic Render");
+        // A software adapter draws with the CPU rasteriser. A copy run with RUST_GLASS_FORCE_GPU=1
+        // keeps the renderer anyway, for looking at it where there is no other adapter to look at.
+        let forced = std::env::var_os("RUST_GLASS_FORCE_GPU").is_some_and(|on| on != "0");
+        self.ctx.paint.software = !forced
+            && (info.device_type == wgpu::DeviceType::Cpu
+                || info.name.contains("Microsoft Basic Render"));
         let caps = surface.get_capabilities(&gpu.adapter);
         let format = caps
             .formats

@@ -1,4 +1,0 @@
-version 0.2.1, dist/windows/Rustify-0.2.1-windows-x86_64.exe present, sha b3f0a29
-release windows-test is not there, it is made
-https://github.com/shipri/rustify-updates4me/releases/tag/windows-test
-releases: Windows test build	Pre-release	windows-test	2026-12-27T15:02:41Z 

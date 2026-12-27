@@ -1,4 +1,7 @@
-#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+#![cfg_attr(
+    all(windows, not(debug_assertions), not(feature = "console")),
+    windows_subsystem = "windows"
+)]
 mod appearance;
 mod apple;
 mod apple_devices;
@@ -618,6 +621,11 @@ impl App for Rustify {
         }
     }
     fn update(&mut self, ctx: &mut Context, info: &FrameInfo) {
+        // Where a launch stops is worth knowing when the window never appears.
+        static FIRST_FRAME: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+        if FIRST_FRAME.swap(false, std::sync::atomic::Ordering::Relaxed) {
+            trace(format!("the first frame is drawn, {} ms of it", info.ui_ms.round()));
+        }
         ctx.request_repaint_after(Duration::from_millis(400));
         ctx.text.set_locale(i18n::current().glyphs());
         if self.measure_display() {
@@ -804,8 +812,10 @@ const APP_ID: &str = "io.github.davidonchik.Rustify";
 fn run_app() -> Result<(), String> {
     #[cfg(windows)]
     if let Some(result) = setup::startup() {
+        trace("setup took over the launch");
         return result;
     }
+    trace("this is the player, not setup");
     let handoff = std::env::args_os()
         .skip(1)
         .any(|arg| arg.to_str() == Some("--replace-instance"));
@@ -823,8 +833,14 @@ fn run_app() -> Result<(), String> {
     #[cfg(not(windows))]
     let background = false;
     let instance = match instance::acquire(handoff, background) {
-        instance::Start::First(guard) => guard,
-        instance::Start::Existing => return Ok(()),
+        instance::Start::First(guard) => {
+            trace("no other copy is running, this one is on its own");
+            guard
+        }
+        instance::Start::Existing => {
+            trace("another copy was already running, so this one stopped and left it alone");
+            return Ok(());
+        }
     };
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(4)
@@ -832,6 +848,7 @@ fn run_app() -> Result<(), String> {
         .build()
         .map_err(|e| e.to_string())?;
     let entered = rt.enter();
+    trace("the settings are being read");
     let mut stored = std::fs::read(user_data::data_dir().join("interface.json"))
         .ok()
         .and_then(|b| serde_json::from_slice::<model::Extras>(&b).ok());
@@ -861,6 +878,7 @@ fn run_app() -> Result<(), String> {
         stored_skin: stored.as_ref().and_then(|e| e.skin).or(user_data::OWN_NAME.map(|_| Skin::Apple)),
         mini: mini::MiniWindow::default(),
     };
+    trace("the window is being opened");
     let result = run(
         Options {
             #[cfg(windows)]
@@ -874,6 +892,7 @@ fn run_app() -> Result<(), String> {
         },
         app,
     );
+    trace("the window closed");
     drop(entered);
     // Dropping the runtime would wait for a running file scan or an open folder dialog.
     rt.shutdown_timeout(Duration::from_millis(250));
@@ -881,15 +900,18 @@ fn run_app() -> Result<(), String> {
     result
 }
 
-fn report_startup_error(error: &str) {
+/// What went wrong is written down, and said out loud where there is room for it. A window-less
+/// build that stops turns into nothing at all on screen, and a file is the only thing left.
+fn report_failure(file: &str, heading: &str, detail: &str) {
     let dir = user_data::data_dir();
     let _ = std::fs::create_dir_all(&dir);
-    let _ = std::fs::write(dir.join("startup-error.log"), format!("{error}\n"));
+    let _ = std::fs::write(dir.join(file), format!("{heading}\n\n{detail}\n"));
+    eprintln!("{heading} {detail}");
     #[cfg(windows)]
     {
         use windows::core::PCWSTR;
         use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
-        let body: Vec<u16> = format!("{}\n\n{error}", tr("Rustify couldn’t start:"))
+        let body: Vec<u16> = format!("{heading}\n\n{detail}")
             .encode_utf16()
             .chain(Some(0))
             .collect();
@@ -903,8 +925,49 @@ fn report_startup_error(error: &str) {
             );
         }
     }
-    #[cfg(not(windows))]
-    eprintln!("Rustify couldn’t start: {error}");
+}
+
+fn report_startup_error(error: &str) {
+    report_failure("startup-error.log", tr("Rustify couldn’t start:"), error);
+}
+
+/// A panic in a window-less build used to leave nothing behind at all.
+fn report_panics() {
+    let previous = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let where_it_was = match info.location() {
+            Some(at) => format!("{}:{}", at.file(), at.line()),
+            None => "an unknown place".into(),
+        };
+        report_failure("crash.log", "Rustify stopped:", &format!("{info} at {where_it_was}"));
+        previous(info);
+    }));
+}
+
+/// The steps of a launch, written down by the builds made to be looked at (`--features console`),
+/// so a copy that stops without a word leaves one behind.
+fn trace(step: impl AsRef<str>) {
+    #[cfg(not(feature = "console"))]
+    let _ = step;
+    #[cfg(feature = "console")]
+    {
+        use std::io::Write;
+        let step = step.as_ref();
+        eprintln!("Rustify: {step}");
+        let dir = user_data::data_dir();
+        let _ = std::fs::create_dir_all(&dir);
+        if let Ok(mut file) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(dir.join("startup.log"))
+        {
+            let since = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            let _ = writeln!(file, "{since} {step}");
+        }
+    }
 }
 
 #[test]
@@ -917,11 +980,15 @@ fn larger_monitors_get_a_larger_interface() {
 }
 
 fn main() {
+    trace("the program started");
+    report_panics();
     native::tune_allocator();
     let _ = i18n::init_for_launch();
+    trace(format!("words ready, data in {}", user_data::data_dir().display()));
     if let Err(error) = run_app() {
         report_startup_error(&error);
     }
+    trace("the program ended");
 }
 
 struct Desk {

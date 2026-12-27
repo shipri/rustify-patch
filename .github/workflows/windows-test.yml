@@ -30,7 +30,8 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          cargo build --locked --release --workspace 2>&1 | Tee-Object -FilePath build.log
+          # console: the copy keeps its window of text, so a launch that stops can be read.
+          cargo build --locked --release --workspace --features rustify/console 2>&1 | Tee-Object -FilePath build.log
           if ($LASTEXITCODE -ne 0) {
             foreach ($e in (Select-String -Path build.log -Pattern '^error(\[E\d+\])?:' -Context 0, 6 | Select-Object -First 5)) {
               $line = ($e.Line + ' ' + ($e.Context.PostContext -join ' ')).Trim() -replace '[,:]', ' '
@@ -43,6 +44,40 @@ jobs:
       - name: Package
         shell: pwsh
         run: ./scripts/package-windows.ps1
+
+      # What a launch does is written down by the build itself, and by a run of it here.
+      - name: Run it once
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist/windows/*-windows-x86_64.exe | Where-Object { $_.Name -notlike '*-Setup.exe' } | Select-Object -First 1
+          $say = [Collections.Generic.List[string]]::new()
+          $say.Add("running $($exe.FullName), $([math]::Round($exe.Length / 1MB)) MB")
+          $started = Get-Date
+          $p = Start-Process -FilePath $exe.FullName -PassThru -RedirectStandardOutput run.out.txt -RedirectStandardError run.err.txt
+          if ($p.WaitForExit(45000)) {
+            $say.Add("it stopped on its own after $([math]::Round(((Get-Date) - $started).TotalSeconds)) s, with $($p.ExitCode)")
+          } else {
+            $say.Add("it was still running after 45 s, so it was stopped: the window was there")
+            $p.Kill()
+            $p.WaitForExit(10000) | Out-Null
+          }
+          foreach ($part in @(
+            @{ title = 'out'; path = 'run.out.txt' },
+            @{ title = 'err'; path = 'run.err.txt' },
+            @{ title = 'startup'; path = "$env:LOCALAPPDATA\rustify\startup.log" },
+            @{ title = 'crash'; path = "$env:LOCALAPPDATA\rustify\crash.log" },
+            @{ title = 'startup error'; path = "$env:LOCALAPPDATA\rustify\startup-error.log" }
+          )) {
+            $say.Add("--- $($part.title): $($part.path)")
+            if (Test-Path $part.path) { $say.AddRange([string[]]@(Get-Content $part.path)) } else { $say.Add('nothing was written') }
+          }
+          $say | Set-Content run-report.txt -Encoding utf8
+          Get-Content run-report.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add run-report.txt
+          git commit -q -m "How the portable build ran for $($env:GITHUB_SHA.Substring(0, 7)) [skip ci]"
+          git push origin "HEAD:refs/heads/$env:GITHUB_REF_NAME"
 
       # There, even when the release below cannot be written.
       - uses: actions/upload-artifact@v4

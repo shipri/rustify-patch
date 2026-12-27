@@ -8,15 +8,33 @@ Rustify: this is the player, not setup
 Rustify: no other copy is running, this one is on its own
 Rustify: the settings are being read
 Rustify: the window is being opened
+Rustify: the event loop is being made
+Rustify: the event loop is made
+Rustify: the window is being made
+Rustify: the window is made
+Rustify: the window can be read out by screen readers
+Rustify: the window is fitted on the screen
+Rustify: the surface and the graphics are being made
+Rustify: a surface is being made on the window
+Rustify: a graphics adapter is being looked for
+Rustify: the adapter is Microsoft Basic Render Driver
+Rustify: a graphics device is being asked for
+Rustify: the graphics device is ready
+Rustify: the graphics stack is chosen
+Rustify: the corners of the window are being set
+Rustify: the corners of the window are set
+Rustify: the renderer is being made
+Rustify: the renderer is made
+Rustify: the graphics are ready
 Rustify: the first frame is drawn, 0 ms of it
 --- startup: C:\Users\runneradmin\AppData\Local\rustify\startup.log
-1798385289 the program started
-1798385289 words ready, data in C:\Users\runneradmin\AppData\Local\rustify
-1798385289 this is the player, not setup
-1798385289 no other copy is running, this one is on its own
-1798385289 the settings are being read
-1798385289 the window is being opened
-1798385293 the first frame is drawn, 0 ms of it
+1798386558 the program started
+1798386558 words ready, data in C:\Users\runneradmin\AppData\Local\rustify
+1798386558 this is the player, not setup
+1798386558 no other copy is running, this one is on its own
+1798386558 the settings are being read
+1798386558 the window is being opened
+1798386561 the first frame is drawn, 0 ms of it
 --- crash: C:\Users\runneradmin\AppData\Local\rustify\crash.log
 nothing was written
 --- startup error: C:\Users\runneradmin\AppData\Local\rustify\startup-error.log

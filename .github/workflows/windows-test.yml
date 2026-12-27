@@ -1,0 +1,75 @@
+name: Windows test build
+
+# A portable build of a branch, to try it on Windows before it is in a release. It is not a release of
+# its own: the tag has no `v`, so the release workflow stays away, and it is marked as a pre-release.
+# Only this branch asks for one, and it can be taken out of a pull request without touching the app.
+on:
+  push:
+    branches:
+      - arena/c4faff30-rustify-updates4me
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-test
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: Portable Windows build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --locked --release --workspace
+
+      - name: Package
+        shell: pwsh
+        run: ./scripts/package-windows.ps1
+
+      # There, even when the release below cannot be written.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rustify-windows-portable
+          path: dist/windows/*-windows-x86_64.exe
+
+      - name: Publish the test release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          $version = (Select-String '^version = "([^"]+)"' Cargo.toml).Matches[0].Groups[1].Value
+          $name = "Rustify-$version-windows-x86_64.exe"
+          $exe = "dist/windows/$name"
+          if (-not (Test-Path $exe)) { throw "The build made no $exe" }
+          $mb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
+          $short = $env:SHA.Substring(0, 7)
+          $notes = @(
+            "A portable build of Rustify $version, from a branch that is not in a release yet, to try on Windows.",
+            "",
+            "- One file and no installer: $name ($mb MB). Double-click it.",
+            "- It is not signed, so Windows SmartScreen asks once: More info, then Run anyway.",
+            "- It keeps its settings where the installed version does, and can lie next to it.",
+            "",
+            "Built from commit $short on $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm')) UTC."
+          )
+          Set-Content -Path test-notes.md -Value $notes -Encoding utf8
+          $tag = 'windows-test'
+          gh release view $tag --json tagName 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $tag --title 'Windows test build' --notes-file test-notes.md --prerelease --latest=false
+            gh release upload $tag $exe --clobber
+          } else {
+            gh release create $tag $exe --title 'Windows test build' --notes-file test-notes.md --prerelease --latest=false --target $env:SHA
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'The test release was not written' }
+          $url = "https://github.com/$($env:GITHUB_REPOSITORY)/releases/download/$tag/$name"
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Portable Windows build of $short: $url"
+          Write-Output "Portable Windows build: $url"

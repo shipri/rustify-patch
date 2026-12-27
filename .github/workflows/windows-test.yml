@@ -26,8 +26,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
-      # The log of a run cannot be read from outside GitHub, so what went wrong is put where it can be:
-      # a commit comment with the end of it, and an annotation for each of the first errors.
+      # A failed build says why in annotations, which can be read without the log of the run.
       - name: Build
         shell: pwsh
         run: |
@@ -37,16 +36,7 @@ jobs:
               $line = ($e.Line + ' ' + ($e.Context.PostContext -join ' ')).Trim() -replace '[,:]', ' '
               Write-Output "::error::$line"
             }
-            $fence = ([char]96).ToString() * 3
-            $body = @(
-              "The build of $($env:GITHUB_SHA.Substring(0, 7)) failed.",
-              '',
-              $fence,
-              ((Get-Content build.log -Tail 300) -join "`n"),
-              $fence
-            ) -join "`n"
-            Set-Content -Path comment.json -Value (@{ body = $body } | ConvertTo-Json) -Encoding utf8
-            gh api -X POST "repos/$($env:GITHUB_REPOSITORY)/commits/$($env:GITHUB_SHA)/comments" --input comment.json
+            Get-Content build.log -Tail 200
             exit 1
           }
 

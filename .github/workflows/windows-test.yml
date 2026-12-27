@@ -60,7 +60,10 @@ jobs:
           name: Rustify-windows-portable
           path: dist/windows/*-windows-x86_64.exe
 
+      # It says what every command answered, in annotations, because the log of a run cannot be read from
+      # outside GitHub. Failing here does not fail the build: the portable file is already there.
       - name: Publish the test release
+        continue-on-error: true
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,39 +71,39 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           $ErrorActionPreference = 'Continue'
-          $version = (Select-String '^version = "([^"]+)"' Cargo.toml).Matches[0].Groups[1].Value
-          $name = "Rustify-$version-windows-x86_64.exe"
-          $exe = "dist/windows/$name"
-          if (-not (Test-Path $exe)) { throw "The build made no $exe" }
-          $mb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
-          $short = $env:SHA.Substring(0, 7)
-          $tag = 'windows-test'
-          $notes = @(
-            "A portable build of Rustify $version, from a branch that is not in a release yet, to try on Windows.",
-            "",
-            "- One file and no installer: $name ($mb MB). Double-click it.",
-            "- It is not signed, so Windows SmartScreen asks once: More info, then Run anyway.",
-            "- It keeps its settings where the installed version does, and can lie next to it.",
-            "",
-            "Built from commit $short on $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm')) UTC."
-          )
-          Set-Content -Path test-notes.md -Value $notes -Encoding utf8
-          $log = [System.Collections.Generic.List[string]]::new()
-          gh release view $tag --repo $env:REPO --json tagName 2>&1 | ForEach-Object { $log.Add($_) }
-          if ($LASTEXITCODE -eq 0) {
-            gh release edit $tag --repo $env:REPO --title 'Windows test build' --notes-file test-notes.md --prerelease 2>&1 | ForEach-Object { $log.Add($_) }
-            gh release upload $tag $exe --clobber --repo $env:REPO 2>&1 | ForEach-Object { $log.Add($_) }
-          } else {
-            gh release create $tag $exe --repo $env:REPO --title 'Windows test build' --notes-file test-notes.md --prerelease --target $env:SHA 2>&1 | ForEach-Object { $log.Add($_) }
+          $report = [System.Collections.Generic.List[string]]::new()
+          function Note([string] $text) { $report.Add(($text -replace "`r?`n", ' / ')) }
+          try {
+            $version = (Select-String '^version = "([^"]+)"' Cargo.toml).Matches[0].Groups[1].Value
+            $name = "Rustify-$version-windows-x86_64.exe"
+            $exe = "dist/windows/$name"
+            Note "version $version, file there $([bool](Test-Path $exe))"
+            $mb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
+            $short = $env:SHA.Substring(0, 7)
+            $tag = 'windows-test'
+            $notes = @(
+              "A portable build of Rustify $version, from a branch that is not in a release yet, to try on Windows.",
+              "",
+              "- One file and no installer: $name ($mb MB). Double-click it.",
+              "- It is not signed, so Windows SmartScreen asks once: More info, then Run anyway.",
+              "- It keeps its settings where the installed version does, and can lie next to it.",
+              "",
+              "Built from commit $short on $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm')) UTC."
+            )
+            Set-Content -Path test-notes.md -Value $notes -Encoding utf8
+            $out = (gh release view $tag --repo $env:REPO --json tagName 2>&1 | Out-String).Trim()
+            Note "view $($LASTEXITCODE): $out"
+            if ($LASTEXITCODE -eq 0) {
+              (gh release edit $tag --repo $env:REPO --title 'Windows test build' --notes-file test-notes.md --prerelease 2>&1 | Out-String).Trim() | ForEach-Object { Note "edit: $_" }
+              (gh release upload $tag $exe --clobber --repo $env:REPO 2>&1 | Out-String).Trim() | ForEach-Object { Note "upload $($LASTEXITCODE): $_" }
+            } else {
+              (gh release create $tag $exe --repo $env:REPO --title 'Windows test build' --notes-file test-notes.md --prerelease --target $env:SHA 2>&1 | Out-String).Trim() | ForEach-Object { Note "create $($LASTEXITCODE): $_" }
+            }
+            $url = "https://github.com/$($env:REPO)/releases/download/$tag/$name"
+            Write-Output "Portable Windows build: $url"
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Portable Windows build of $short: $url"
+          } catch {
+            Note "exception: $($_.Exception.Message)"
           }
-          $log | ForEach-Object { Write-Output $_ }
-          if ($LASTEXITCODE -ne 0) {
-            $fence = ([char]96).ToString() * 3
-            $body = @("The test release was not written for $short.", '', $fence, ($log -join "`n"), $fence) -join "`n"
-            Set-Content -Path comment.json -Value (@{ body = $body } | ConvertTo-Json) -Encoding utf8
-            gh api -X POST "repos/$($env:REPO)/commits/$($env:SHA)/comments" --input comment.json
-            throw 'The test release was not written'
-          }
-          $url = "https://github.com/$($env:REPO)/releases/download/$tag/$name"
-          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Portable Windows build of $short: $url"
-          Write-Output "Portable Windows build: $url"
+          foreach ($line in $report) { Write-Output "::warning::$line" }
+          $report | ForEach-Object { Write-Output $_ }

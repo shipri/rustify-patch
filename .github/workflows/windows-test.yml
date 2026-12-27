@@ -26,8 +26,29 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
+      # The log of a run cannot be read from outside GitHub, so what went wrong is put where it can be:
+      # a commit comment with the end of it, and an annotation for each of the first errors.
       - name: Build
-        run: cargo build --locked --release --workspace
+        shell: pwsh
+        run: |
+          cargo build --locked --release --workspace 2>&1 | Tee-Object -FilePath build.log
+          if ($LASTEXITCODE -ne 0) {
+            foreach ($e in (Select-String -Path build.log -Pattern '^error(\[E\d+\])?:' -Context 0, 6 | Select-Object -First 5)) {
+              $line = ($e.Line + ' ' + ($e.Context.PostContext -join ' ')).Trim() -replace '[,:]', ' '
+              Write-Output "::error::$line"
+            }
+            $fence = ([char]96).ToString() * 3
+            $body = @(
+              "The build of $($env:GITHUB_SHA.Substring(0, 7)) failed.",
+              '',
+              $fence,
+              ((Get-Content build.log -Tail 300) -join "`n"),
+              $fence
+            ) -join "`n"
+            Set-Content -Path comment.json -Value (@{ body = $body } | ConvertTo-Json) -Encoding utf8
+            gh api -X POST "repos/$($env:GITHUB_REPOSITORY)/commits/$($env:GITHUB_SHA)/comments" --input comment.json
+            exit 1
+          }
 
       - name: Package
         shell: pwsh

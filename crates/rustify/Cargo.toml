@@ -13,7 +13,7 @@ path = "src/main.rs"
 # Dev only, never in a release: offline fixtures, scripted walks and the runtime tuner.
 lab = ["rustify-core/lab", "rustify-player/lab", "rust-glass/marks"]
 # A copy made to be looked at: it keeps its console and writes down what a launch did.
-console = []
+console = ["rust-glass/steps"]
 
 [dependencies]
 rust-glass = { path = "../../vendor/rust-glass" }

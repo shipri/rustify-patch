@@ -93,6 +93,7 @@ impl Gpu {
         low_power: bool,
         force_fallback_adapter: bool,
     ) -> Result<Self, String> {
+        crate::steps::note("a graphics adapter is being looked for");
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
             power_preference: if low_power {
                 wgpu::PowerPreference::LowPower
@@ -106,7 +107,9 @@ impl Gpu {
             ..Default::default()
         }))
         .map_err(|e| format!("no graphics adapter: {e}"))?;
+        crate::steps::note(format!("the adapter is {}", adapter.get_info().name));
         let features = adapter.features() & wgpu::Features::TIMESTAMP_QUERY;
+        crate::steps::note("a graphics device is being asked for");
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             label: Some("rust-glass"),
             required_features: features,
@@ -116,6 +119,7 @@ impl Gpu {
             ..Default::default()
         }))
         .map_err(|e| format!("no graphics device: {e}"))?;
+        crate::steps::note("the graphics device is ready");
         let lost = Arc::new(AtomicBool::new(false));
         let flag = lost.clone();
         device.set_device_lost_callback(move |reason, message| {

@@ -473,7 +473,9 @@ struct Host<A: App> {
 /// Returns an error when the window or the GPU cannot be set up.
 pub fn run(options: Options, app: impl App + 'static) -> Result<(), String> {
     let start = Instant::now();
+    crate::steps::note("the event loop is being made");
     let el = EventLoop::<HostEvent>::with_user_event().build().map_err(|e| e.to_string())?;
+    crate::steps::note("the event loop is made");
     let mut host = Host {
         app,
         ctx: Context::new(),
@@ -548,25 +550,32 @@ impl<A: App> Host<A> {
             },
             None => attrs,
         };
+        crate::steps::note("the window is being made");
         let window = Arc::new(el.create_window(attrs).map_err(|e| e.to_string())?);
+        crate::steps::note("the window is made");
         // Must exist before the window is shown.
         let access = accesskit_winit::Adapter::with_event_loop_proxy(el, &window, self.proxy.clone());
+        crate::steps::note("the window can be read out by screen readers");
         fit_on_screen(&window);
+        crate::steps::note("the window is fitted on the screen");
         Ok((window, access))
     }
 
     fn create(&mut self, el: &ActiveEventLoop) -> Result<Live, String> {
         let (window, access) = self.open_window(el, false, false)?;
+        crate::steps::note("the surface and the graphics are being made");
         let proxy = self.proxy.clone();
         self.ctx.set_waker(Waker(Arc::new(move || {
             let _ = proxy.send_event(HostEvent::Wake);
         })));
         let Graphics { gpu, surface, config, renderer, raster, corner, #[cfg(target_os = "macos")] split } = self.graphics(&window)?;
+        crate::steps::note("the graphics are ready");
         Ok(Live { window, gpu, surface, config, renderer, raster, corner, cursor: Cursor::Default, access, ime: None, #[cfg(target_os = "macos")] split })
     }
 
     fn graphics(&mut self, window: &Arc<Window>) -> Result<Graphics, String> {
         let o = &self.options;
+        crate::steps::note("a surface is being made on the window");
         let open = |instance: wgpu::Instance, software: bool| {
             let surface = instance.create_surface(window.clone()).map_err(|e| e.to_string())?;
             let gpu = if software {
@@ -611,6 +620,7 @@ impl<A: App> Host<A> {
                 Err(_) => open(Gpu::instance(), true)?,
             }
         };
+        crate::steps::note("the graphics stack is chosen");
         let info = gpu.adapter.get_info();
         self.ctx.paint.software = info.device_type == wgpu::DeviceType::Cpu
             || info.name.contains("Microsoft Basic Render");
@@ -633,7 +643,9 @@ impl<A: App> Host<A> {
         // high-refresh displays (120/180 Hz) do not halve to 60/90 fps on minor overlap. It shows every
         // frame one refresh later, so only the Mac, where two buffers are too few, has it.
         config.desired_maximum_frame_latency = if cfg!(target_os = "macos") { 2 } else { 1 };
+        crate::steps::note("the corners of the window are being set");
         let corner = round_corners(window, &caps, &mut config, self.app.corner_radius(), self.app.see_through());
+        crate::steps::note("the corners of the window are set");
         #[cfg(target_os = "macos")]
         let (split, scene_alpha) = {
             let (side_ui, dark) = self.app.see_through_left();
@@ -664,7 +676,9 @@ impl<A: App> Host<A> {
             if !cpu { surface.configure(&gpu.device, &config); }
             self.app.see_through()
         };
+        crate::steps::note("the renderer is being made");
         let renderer = (!cpu).then(|| Renderer::new(&gpu, format, scene_alpha));
+        crate::steps::note("the renderer is made");
         let raster = cpu.then(crate::raster::Raster::default);
         log::info!("rendering on {}", gpu.describe());
         self.ctx.graphics = format!("{}, {:?}, {:?}, driver {} {}", info.name, info.device_type, info.backend, info.driver, info.driver_info).trim_end().trim_end_matches(", driver").into();

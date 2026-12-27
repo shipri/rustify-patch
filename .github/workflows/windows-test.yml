@@ -108,6 +108,9 @@ jobs:
           - This is a test copy, so it keeps a small black window of text beside the player and writes down
             every step of the launch. If the player never appears, that window stays open and says why.
             The same steps are in startup.log, crash.log and startup-error.log in %LOCALAPPDATA%\rustify.
+          - If the player does not appear, the last line of that window names the part of the start that
+            stopped it. A graphics driver that stops it can be walked around, too:
+              set WGPU_BACKEND=vulkan       (or dx12, or gl)      then run the file again
           - It is not signed, so Windows SmartScreen asks once: More info, then Run anyway.
           - Only one Rustify runs at a time and it keeps its settings in the same place: if an installed copy
             is open, this one stops and says so in its window. Close the other copy first.

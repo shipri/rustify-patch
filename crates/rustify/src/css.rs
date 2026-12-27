@@ -26,6 +26,8 @@ pub struct CustomTheme {
     pub bg_glow: Option<Color>,
     pub wallpaper_opacity: Option<f32>,
     pub bg_overlay_opacity: Option<f32>,
+    /// How flat the window is: 0 keeps the gradient of the theme, 1 makes it one color.
+    pub bg_flat: Option<f32>,
 
     pub accent: Option<Color>,
     pub text: Option<Color>,
@@ -252,7 +254,7 @@ impl CustomTheme {
         macro_rules! merge {
             ($($field:ident)*) => { Self { $($field: self.$field.or(base.$field)),* } };
         }
-        merge!(bg_top bg_bottom bg_glow wallpaper_opacity bg_overlay_opacity accent text muted faint ink
+        merge!(bg_top bg_bottom bg_glow wallpaper_opacity bg_overlay_opacity bg_flat accent text muted faint ink
             button_bg button_bg_bottom button_hover_bg button_color button_border button_opacity
             button_active_bg button_active_bg_bottom button_active_color play_bg play_bg_bottom play_color
             icon_color icon_hover_bg panel surface_bg surface_bg_bottom surface_border surface_opacity
@@ -275,6 +277,10 @@ thread_local! {
     static SKIN: Cell<Skin> = const { Cell::new(Skin::Glass) };
     /// Whether the window is light, which only the Apple Music version can be.
     static LIGHT: Cell<bool> = const { Cell::new(false) };
+    /// How flat the window is drawn, from 0 (the gradient of the theme) to 1 (one color).
+    static FLAT: Cell<f32> = const { Cell::new(0.) };
+    /// Whether the light in the corner of the glass is drawn.
+    static GLOW: Cell<bool> = const { Cell::new(true) };
 }
 
 pub fn active() -> CustomTheme {
@@ -404,6 +410,25 @@ pub fn set_light(on: bool) {
     }
 }
 
+/// How flat the window is drawn, from 0 to 1. The settings of the theme in use say it, and the style of
+/// the listener's own may too.
+pub fn flat() -> f32 {
+    FLAT.get()
+}
+
+pub fn set_flat(flat: f32) {
+    FLAT.set(flat.clamp(0., 1.))
+}
+
+/// Whether the light in the corner is drawn.
+pub fn glow() -> bool {
+    GLOW.get()
+}
+
+pub fn set_glow(on: bool) {
+    GLOW.set(on)
+}
+
 pub fn apply_to_context(ctx: &mut Context, default_accent: Color) {
     let t = active();
     ctx.theme.accent = t.accent.unwrap_or(default_accent);
@@ -426,52 +451,46 @@ pub fn default_css_path() -> PathBuf {
     user_data::data_dir().join("custom.css")
 }
 
-const TEMPLATE_CSS: &str = r#"/* Rustify Custom CSS — changes apply immediately (hot-reload)
+const TEMPLATE_CSS: &str = r#"/* Rustify Custom CSS
  *
- * Examples:
+ * Every save is seen at once, while Custom CSS is on under Themes.
+ * It is no web page: only these variables and the few selectors that the
+ * guide names have any effect. What is left out stays as the theme has it.
+ *
+ * A darker theme with a pink accent:
  *
  * :root {
- *   --bg-top: #181825;
- *   --bg-bottom: #11111b;
- *   --bg-glow: rgba(137, 180, 250, 0.35);
- *   --wallpaper-opacity: 0.25;
- *   --accent: #cba6f7;
- *   --text-color: #cdd6f4;
- *   --muted-color: #a6adc8;
- *   --glass-opacity: 0.22;
- *   --blur: 32px;
+ *   --bg-top: #1b1020;
+ *   --bg-bottom: #0a0509;
+ *   --bg-glow: rgba(255, 90, 140, 0.28);
+ *   --accent: #ff7ab8;
+ *   --text: #f7eef3;
+ *   --muted: #c0a8b4;
+ *   --surface-bg: rgba(255, 255, 255, 0.08);
+ *   --button-active-bg: #ff7ab8;
+ *   --button-active-color: #1b1020;
+ *   --play-bg: #ff7ab8;
+ *   --play-color: #1b1020;
  * }
  *
- * body {
- *   background: linear-gradient(#1e1e2e, #11111b);
+ * One color behind everything, and no light in the corner:
+ *
+ * :root {
+ *   --bg-top: #101014;
+ *   --bg-bottom: #101014;
+ *   --bg-flat: 1;
+ *   --bg-glow: none;
  * }
  *
- * button {
- *   background-color: rgba(255, 255, 255, 0.12);
- *   color: #ffffff;
- *   border-color: rgba(255, 255, 255, 0.18);
- *   opacity: 1.0;
+ * More room between the panels, and rounder covers:
+ *
+ * :root {
+ *   --gap: 18px;
+ *   --radius: 24px;
+ *   --cover-radius: 16px;
  * }
  *
- * button:hover {
- *   background-color: rgba(203, 166, 247, 0.28);
- * }
- *
- * button.primary {
- *   background-color: #cba6f7;
- *   color: #11111b;
- * }
- *
- * .surface {
- *   background-color: rgba(255, 255, 255, 0.08);
- *   border-color: rgba(255, 255, 255, 0.12);
- *   opacity: 1.0;
- * }
- *
- * .glass {
- *   opacity: 0.22;
- *   backdrop-filter: blur(28px);
- * }
+ * The guide under Themes has every name and the values they take.
  */
 "#;
 
@@ -1023,8 +1042,19 @@ fn apply_var(t: &mut CustomTheme, name: &str, val: &str) -> bool {
             }
         }
         "--bg-glow" | "--glow-color" => {
+            // `none` takes the light away without naming a color for it.
+            if matches!(val.trim().to_ascii_lowercase().as_str(), "none" | "off" | "no") {
+                t.bg_glow = Some(Color::TRANSPARENT);
+                return true;
+            }
             if let Some(c) = parse_color(val) {
                 t.bg_glow = Some(c);
+                return true;
+            }
+        }
+        "--bg-flat" | "--background-flat" => {
+            if let Some(v) = parse_opacity(val) {
+                t.bg_flat = Some(v);
                 return true;
             }
         }
@@ -1728,6 +1758,19 @@ mod tests {
 
     fn approx(a: f32, b: f32) -> bool {
         (a - b).abs() < 0.02
+    }
+
+    #[test]
+    fn the_gradient_and_the_light_in_the_corner_can_go() {
+        let (t, count) = parse_css_with_stats(":root { --bg-top: #101014; --bg-flat: 1; --bg-glow: none }");
+        assert_eq!((count, t.bg_flat, t.bg_glow), (3, Some(1.), Some(Color::TRANSPARENT)));
+        let (t, _) = parse_css_with_stats(":root { --background-flat: 40% }");
+        assert_eq!(t.bg_flat, Some(0.4));
+        let (t, _) = parse_css_with_stats(":root { --bg-glow: off }");
+        assert_eq!(t.bg_glow, Some(Color::TRANSPARENT));
+        // A color there is still a color.
+        let (t, _) = parse_css_with_stats(":root { --bg-glow: #ff0000 }");
+        assert_eq!(t.bg_glow, Some(Color::rgb(1., 0., 0.)));
     }
 
     #[test]

@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Налаштування теми, масштаб і продуктивність",
  "Theme settings": "Налаштування теми",
  "Reset theme settings": "Скинути налаштування теми",
- "Color from the cover": "Колір з обкладинки"
+ "Color from the cover": "Колір з обкладинки",
+ "No animations": "Без анімацій",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Сторінки, панелі, меню та світло з’являються одразу, не переходячи одне в одне.",
+ "Window buttons in the top bar": "Кнопки вікна у верхній панелі",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Смуга над сторінками дістається їм, якщо праворуч не відкрито панель і не відкрито великий плеєр.",
+ "Show on the page": "Показати на сторінці",
+ "Light in the corner": "Світло в куті",
+ "Gradient background": "Градієнтний фон",
+ "Lyrics in the panel": "Текст пісні на панелі"
 }

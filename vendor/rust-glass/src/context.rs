@@ -779,9 +779,16 @@ impl Context {
     }
 
     /// Returns `tuning` as it should be used: unchanged, or short and without
-    /// overshoot when [`Theme::reduce_motion`] is on.
+    /// overshoot when [`Theme::reduce_motion`] is on. With [`Theme::still`] a spring
+    /// is at its target in the frame it is asked for, so nothing is seen moving.
     pub fn tuning(&self, tuning: Tuning) -> Tuning {
-        if self.theme.reduce_motion { Tuning::new(tuning.response.min(0.25), 1.0) } else { tuning }
+        if self.theme.still {
+            Tuning::new(0.001, 1.0)
+        } else if self.theme.reduce_motion {
+            Tuning::new(tuning.response.min(0.25), 1.0)
+        } else {
+            tuning
+        }
     }
 
     // ----- layers -----

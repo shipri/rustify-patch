@@ -336,7 +336,7 @@ impl Desk {
             self.end_feed(&mut f, now, true)
         }
         let closing = f.closing.is_some();
-        let reduce = self.extra.reduce;
+        let reduce = self.still();
         let t = match f.closing {
             _ if reduce => if closing { 0. } else { 1. },
             Some(closed) => 1. - stage::phase(now, closed, 0.26),
@@ -482,7 +482,7 @@ impl Desk {
         let (Some(p), Some(old)) = (f.songs.get(f.at).cloned(), f.songs.get(f.from).cloned()) else { return false };
         let now = ui.ctx.time;
         // From 0, when the other song was picked, to 1.
-        let x = if self.extra.reduce { 1. } else { ((now - f.moved) / 0.32).clamp(0., 1.) as f32 };
+        let x = if self.still() { 1. } else { ((now - f.moved) / 0.32).clamp(0., 1.) as f32 };
         if x < 1. {
             ui.ctx.request_repaint()
         }

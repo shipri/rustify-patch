@@ -169,7 +169,7 @@ impl Desk {
             None => f64::NEG_INFINITY,
         };
         self.v.stage.words = Some((song.uri.clone(), there, place, window, since));
-        let fresh = if self.extra.reduce { 1. } else { ((time - since) / 0.26).clamp(0., 1.) as f32 };
+        let fresh = if self.still() { 1. } else { ((time - since) / 0.26).clamp(0., 1.) as f32 };
         if fresh < 1. {
             ctx.request_repaint()
         }

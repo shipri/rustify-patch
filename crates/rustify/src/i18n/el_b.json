@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Ρυθμίσεις θέματος, ζουμ και απόδοση",
  "Theme settings": "Ρυθμίσεις θέματος",
  "Reset theme settings": "Επαναφορά ρυθμίσεων θέματος",
- "Color from the cover": "Χρώμα από το εξώφυλλο"
+ "Color from the cover": "Χρώμα από το εξώφυλλο",
+ "No animations": "Χωρίς κινούμενα σχέδια",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Οι σελίδες, τα πάνελ, τα μενού και τα φώτα εμφανίζονται αμέσως, χωρίς να περνούν το ένα στο άλλο.",
+ "Window buttons in the top bar": "Κουμπιά παραθύρου στην επάνω μπάρα",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Η λωρίδα πάνω από τις σελίδες γίνεται δική τους, εκτός αν είναι ανοιχτό πάνελ δεξιά ή η μεγάλη αναπαραγωγή.",
+ "Show on the page": "Εμφάνιση στη σελίδα",
+ "Light in the corner": "Φως στη γωνία",
+ "Gradient background": "Φόντο με διαβάθμιση",
+ "Lyrics in the panel": "Στίχοι στο πάνελ"
 }

@@ -108,7 +108,7 @@ fn spots(widths: &[f32], w: f32, last: f32) -> Vec<Vec2> {
 impl Desk {
     /// Whether the DJ mark moves, its time, and how loud DJ speaks.
     fn dj_motion(&self, ctx: &mut Context, id: Id, on: bool) -> (f32, f32) {
-        let on = on && !self.extra.reduce;
+        let on = on && !self.still();
         let level = if on { self.audio.dj_level } else { 0. };
         let level = ctx.animate(id.with("voice"), level, Tuning::new(0.095, 1.));
         // At rest it would move by less than a pixel, and keep an idle window drawing for that.
@@ -174,7 +174,7 @@ impl Desk {
             // A spring that is new jumps to where it is sent.
             ctx.set(split, Spring::new(0.))
         }
-        let t = if self.extra.reduce {
+        let t = if self.still() {
             ctx.set(split, Spring::new(self.dj.open as u8 as f32));
             self.dj.open as u8 as f32
         } else {
@@ -206,7 +206,7 @@ impl Desk {
         let want = if empty { HELLO } else { laid.height.max(HELLO) };
         let speaking = self.dj_speaks();
         for (key, now) in [("tall", want), ("talk", laid.height), ("hello", empty as u8 as f32), ("more", self.dj.more as u8 as f32)] {
-            if fresh || self.extra.reduce {
+            if fresh || self.still() {
                 ctx.set(id.with(key), Spring::new(now))
             }
         }

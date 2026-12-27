@@ -329,7 +329,7 @@ impl Desk {
     }
     /// How far what was there `at` that time has left, and how far the next has come.
     fn swap(&self, ctx: &mut Context, at: f64) -> (f32, f32) {
-        if self.extra.reduce || ctx.theme.reduce_motion {
+        if self.still() || ctx.theme.reduce_motion {
             return (1., 1.);
         }
         let ease_out = |v: f32| 1. - (1. - v.clamp(0., 1.)).powi(3);
@@ -2695,7 +2695,7 @@ impl Desk {
         scroll_y: f32,
         moved: Vec2,
     ) {
-        if self.extra.reduce {
+        if self.still() {
             self.v.cover_morph = None;
             return;
         }

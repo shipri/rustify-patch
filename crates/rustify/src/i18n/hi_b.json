@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "थीम की सेटिंग, ज़ूम और परफ़ॉर्मेंस",
  "Theme settings": "थीम की सेटिंग",
  "Reset theme settings": "थीम की सेटिंग रीसेट करें",
- "Color from the cover": "कवर का रंग"
+ "Color from the cover": "कवर का रंग",
+ "No animations": "कोई एनिमेशन नहीं",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "पेज, पैनल, मेन्यू और रोशनी तुरंत वहाँ होते हैं, एक-दूसरे में बदले बिना।",
+ "Window buttons in the top bar": "ऊपरी पट्टी में विंडो बटन",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "पेजों के ऊपर की पट्टी उन्हें मिलती है, जब तक दाईं ओर कोई पैनल या बड़ा प्लेयर खुला न हो।",
+ "Show on the page": "पेज पर दिखाएँ",
+ "Light in the corner": "कोने में रोशनी",
+ "Gradient background": "ग्रेडिएंट पृष्ठभूमि",
+ "Lyrics in the panel": "पैनल में बोल"
 }

@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Motīva iestatījumi, tālummaiņa un veiktspēja",
  "Theme settings": "Motīva iestatījumi",
  "Reset theme settings": "Atiestatīt motīva iestatījumus",
- "Color from the cover": "Krāsa no vāciņa"
+ "Color from the cover": "Krāsa no vāciņa",
+ "No animations": "Bez animācijām",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Lapas, paneļi, izvēlnes un gaismas parādās uzreiz, nepārejot viena otrā.",
+ "Window buttons in the top bar": "Loga pogas augšējā joslā",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Josla virs lapām pieder tām, ja vien labajā pusē nav atvērts panelis vai lielais atskaņotājs.",
+ "Show on the page": "Rādīt lapā",
+ "Light in the corner": "Gaisma stūrī",
+ "Gradient background": "Gradienta fons",
+ "Lyrics in the panel": "Dziesmas vārdi panelī"
 }

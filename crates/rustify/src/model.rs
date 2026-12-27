@@ -792,6 +792,12 @@ pub struct Extras {
     pub zoom: i8,
     pub eco: bool,
     pub fps_limit: FpsLimit,
+    /// Nothing moves at all: no page goes over into another, no panel slides in and no light fades.
+    #[serde(default)]
+    pub no_motion: bool,
+    /// The buttons of the window lie in the bar of the app, which leaves the strip above it to the page.
+    #[serde(default)]
+    pub frame_in_bar: bool,
     /// The listener's own names of Connect devices, by their IDs.
     pub device_names: std::collections::BTreeMap<String, String>,
     /// Draws every frame in full, however busy the graphics card is.
@@ -1099,6 +1105,8 @@ pub struct View {
     pub queue_tab: u8,
     /// The lines of its lyrics have more room.
     pub lyrics_card_open: bool,
+    /// The lyrics lie over the page of the Spotify version, and not in the panel on the right.
+    pub lyrics_page: bool,
     /// What is open on the right of the pages, and whether something else has taken their place since
     /// (the settings, the big player and so on). It is there again after that.
     pub pane_back: Option<Pane>,

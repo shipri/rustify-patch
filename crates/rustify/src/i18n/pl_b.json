@@ -976,5 +976,13 @@
  "Theme settings, zoom and performance": "Ustawienia motywu, skala i wydajność",
  "Theme settings": "Ustawienia motywu",
  "Reset theme settings": "Resetuj ustawienia motywu",
- "Color from the cover": "Kolor z okładki"
+ "Color from the cover": "Kolor z okładki",
+ "No animations": "Bez animacji",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Strony, panele, menu i światła są od razu, bez przechodzenia jednego w drugie.",
+ "Window buttons in the top bar": "Przyciski okna na górnym pasku",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Pasek nad stronami należy do nich, chyba że po prawej jest otwarty panel albo duży odtwarzacz.",
+ "Show on the page": "Pokaż na stronie",
+ "Light in the corner": "Światło w rogu",
+ "Gradient background": "Tło z gradientem",
+ "Lyrics in the panel": "Tekst utworu w panelu"
 }

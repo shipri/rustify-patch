@@ -583,7 +583,9 @@ fn picture(ui: &mut Ui, a: Rect, own: CustomTheme, skin: Skin) {
     let at = |x: f32, y: f32, w: f32, h: f32| sub(a, x * k, y * k, w * k, h * k);
     // Without a background of its own the glass lies on the cover of the song.
     let top = t.bg_top.unwrap_or(Color::hex(0x5c489c));
-    let bottom = if flat { top } else { t.bg_bottom.unwrap_or(Color::hex(0x1b1a3a)) };
+    // A flat window is one color from top to bottom.
+    let plain = t.bg_flat.unwrap_or(0.).clamp(0., 1.);
+    let bottom = if flat { top } else { top.lerp(t.bg_bottom.unwrap_or(Color::hex(0x1b1a3a)), 1. - plain) };
     let (text, muted) = (t.text.unwrap_or(WHITE), t.muted.unwrap_or(MUTED));
     let accent = t.accent.unwrap_or(ACCENT);
     let panel = t.panel.unwrap_or(Color::white(0.1));
@@ -598,6 +600,7 @@ fn picture(ui: &mut Ui, a: Rect, own: CustomTheme, skin: Skin) {
     p.gradient(a, 10., top, bottom, vec2(0.25, 1.));
     if let Some(glow) = t.bg_glow.filter(|c| !flat && c.a > 0.) {
         let inside = p.add_mask(a, 10., false, Default::default());
+        let glow = glow.fade(1. - plain);
         p.with_mask(inside, |p| p.shadow(at(52., -16., 40., 32.), Corner::Capsule, 26. * k, glow))
     }
     p.fill(at(4., 4., 24., 37.), round, panel);
@@ -1113,7 +1116,8 @@ impl Desk {
             ui.opacity *= 0.45
         }
         let top = t.bg_top.unwrap_or(css::USUAL_BG[0]);
-        let bottom = if css::spotify() { top } else { t.bg_bottom.unwrap_or(css::USUAL_BG[1]) };
+        let plain = t.bg_flat.unwrap_or(0.).clamp(0., 1.);
+        let bottom = if css::spotify() { top } else { top.lerp(t.bg_bottom.unwrap_or(css::USUAL_BG[1]), 1. - plain) };
         let (words, accent) = (t.text.unwrap_or(WHITE), t.accent.unwrap_or(ACCENT));
         let play = t.play_bg.unwrap_or(words);
         let ground = top.lerp(bottom, 0.5);

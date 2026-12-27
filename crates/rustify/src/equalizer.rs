@@ -746,7 +746,7 @@ impl Desk {
             let hot = ui.ctx.animate_bool(id.with("hover"), r.hovered || r.held, Tuning::SNAP);
             let down = press(ui, &r);
             let value_id = id.with("db");
-            if r.held || self.extra.reduce {
+            if r.held || self.still() {
                 ui.ctx.set(value_id, rust_glass::animation::Spring::new(v));
             }
             let gain = ui.ctx.animate(value_id, v, Tuning::new(0.26, 0.95)).clamp(-EQ_MAX_DB, EQ_MAX_DB);
@@ -793,7 +793,7 @@ impl Desk {
         let fresh = self.v.eq.levels.len() != bars;
         self.v.eq.levels.resize(bars, 0.);
         if live {
-            let period = if self.extra.eco || self.extra.reduce { 0.085 } else { 0.033 };
+            let period = if self.extra.eco || self.still() { 0.085 } else { 0.033 };
             let t = ui.ctx.time;
             if t - self.v.eq.sampled >= period || fresh {
                 let edges: Vec<_> = (0..=bars)
@@ -816,7 +816,7 @@ impl Desk {
         let range = graph.height() - 12.;
         for (i, v) in self.v.eq.levels.iter().enumerate() {
             let target = if live { *v } else { 0. };
-            let level = if self.extra.reduce { target } else {
+            let level = if self.still() { target } else {
                 ui.ctx.animate(ui.make_id(("spectrum", bars, i)), target, Tuning::new(0.14, 1.)) * awake
             }.clamp(0., 1.);
             let height = (level * range).max(1.5);

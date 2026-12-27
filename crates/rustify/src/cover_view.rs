@@ -45,7 +45,7 @@ impl Desk {
     pub fn cover_view(&mut self, ctx: &mut Context) {
         let Some(v) = &self.v.cover_view else { return };
         let (art, fallback, opened, closing) = (v.art.clone(), v.fallback, v.opened, v.closing);
-        let reduce = self.extra.reduce;
+        let reduce = self.still();
         let length = COMES;
         let t = match closing {
             Some(_) if reduce => 0.,

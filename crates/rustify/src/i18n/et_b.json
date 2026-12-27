@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Teema seaded, suum ja jõudlus",
  "Theme settings": "Teema seaded",
  "Reset theme settings": "Lähtesta teema seaded",
- "Color from the cover": "Värv kaanepildilt"
+ "Color from the cover": "Värv kaanepildilt",
+ "No animations": "Ilma animatsioonideta",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Lehed, paneelid, menüüd ja tuled on kohe olemas, ilma üksteisesse üle minemata.",
+ "Window buttons in the top bar": "Akna nupud ülemises ribas",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Lehtede kohal olev riba kuulub neile, kui paremal ei ole avatud paneeli ega suurt pleierit.",
+ "Show on the page": "Näita lehel",
+ "Light in the corner": "Valgus nurgas",
+ "Gradient background": "Gradienttaust",
+ "Lyrics in the panel": "Laulusõnad paneelil"
 }

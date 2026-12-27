@@ -224,7 +224,7 @@ Every variable may be left out, and then that part stays as the theme has it. Co
 | `--bg-top` | color | Top of the window. The gaps between panels in Spotify. |
 | `--bg-bottom` | color | Bottom of the window. Spotify has only `--bg-top`. |
 | `--bg-color` | color or `linear-gradient(a, b)` | Both of them at once. |
-| `--bg-glow` | color | A soft light at the top right, Liquid Glass. |
+| `--bg-glow` | color, or `none` | A soft light at the top right, Liquid Glass. `none` takes it away. |
 | `--wallpaper-opacity` | 0 to 1 | How much of the blurred cover is seen over the background of the theme, Liquid Glass. Nothing of it without this. |
 | `--bg-overlay-opacity` | 0 to 1 | How much that cover is darkened, 1 is usual. |
 | `--accent` | color | The current song, switches, sliders, whatever is on. |

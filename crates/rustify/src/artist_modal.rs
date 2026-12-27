@@ -346,7 +346,7 @@ impl Desk {
     fn artist_sheet(&mut self, ctx: &mut Context, mut m: ArtistModal) {
         let (now, closing) = (ctx.time, m.closing_at.is_some());
         let t = match m.closing_at {
-            _ if self.extra.reduce => if closing { 0. } else { 1. },
+            _ if self.still() => if closing { 0. } else { 1. },
             Some(closed) => 1. - stage::phase(now, closed, 0.3),
             None => stage::phase(now, m.opened, 0.3),
         }
@@ -419,7 +419,7 @@ impl Desk {
                     ui.painter().fill(full, 0., ground.alpha(0.5));
                     ui.painter().fill(full, 0., Color::black(0.14 + 0.3 * gone))
                 }
-                let ease = if self.extra.reduce { 1. } else { stage::phase(now, m.at, 0.26) };
+                let ease = if self.still() { 1. } else { stage::phase(now, m.at, 0.26) };
                 if ease < 1. {
                     ui.ctx.request_repaint()
                 }
@@ -589,7 +589,7 @@ impl Desk {
         let w = (screen.width() - 96.).clamp(540., 880.);
         let h = (screen.height() - 76.).clamp(480., 760.);
         let area = Rect::from_center_size(screen.center(), vec2(w, h));
-        let reduce = self.extra.reduce;
+        let reduce = self.still();
         let now = ctx.time;
         let closing = m.closing_at.is_some();
         let t = if reduce {

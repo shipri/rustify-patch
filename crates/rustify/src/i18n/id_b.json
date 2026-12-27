@@ -983,5 +983,13 @@
  "Theme settings, zoom and performance": "Pengaturan tema, zoom, dan performa",
  "Theme settings": "Pengaturan tema",
  "Reset theme settings": "Atur ulang pengaturan tema",
- "Color from the cover": "Warna dari sampul"
+ "Color from the cover": "Warna dari sampul",
+ "No animations": "Tanpa animasi",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Halaman, panel, menu, dan cahaya langsung ada, tanpa saling beralih.",
+ "Window buttons in the top bar": "Tombol jendela di bilah atas",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Jalur di atas halaman menjadi miliknya, kecuali bila panel di kanan atau pemutar besar terbuka.",
+ "Show on the page": "Tampilkan di halaman",
+ "Light in the corner": "Cahaya di sudut",
+ "Gradient background": "Latar bergradasi",
+ "Lyrics in the panel": "Lirik di panel"
 }

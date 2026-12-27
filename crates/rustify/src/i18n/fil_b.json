@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Mga setting ng theme, zoom at performance",
  "Theme settings": "Mga setting ng theme",
  "Reset theme settings": "I-reset ang mga setting ng theme",
- "Color from the cover": "Kulay mula sa cover"
+ "Color from the cover": "Kulay mula sa cover",
+ "No animations": "Walang animasyon",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Agad na naroon ang mga pahina, panel, menu at ilaw, na hindi nagpapalitan.",
+ "Window buttons in the top bar": "Mga buton ng bintana sa itaas na bar",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Sila ang may guhit sa ibabaw ng mga pahina, maliban kung may bukas na panel sa kanan o ang malaking player.",
+ "Show on the page": "Ipakita sa pahina",
+ "Light in the corner": "Ilaw sa sulok",
+ "Gradient background": "Background na gradient",
+ "Lyrics in the panel": "Lirika sa panel"
 }

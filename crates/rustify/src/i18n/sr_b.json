@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Podešavanja teme, zumiranje i performanse",
  "Theme settings": "Podešavanja teme",
  "Reset theme settings": "Resetuj podešavanja teme",
- "Color from the cover": "Boja sa omota"
+ "Color from the cover": "Boja sa omota",
+ "No animations": "Bez animacija",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Stranice, paneli, meniji i svetla su tu odmah, bez prelaska jednog u drugo.",
+ "Window buttons in the top bar": "Dugmad prozora u gornjoj traci",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Traka iznad stranica pripada njima, osim kada je otvoren panel desno ili veliki plejer.",
+ "Show on the page": "Prikaži na stranici",
+ "Light in the corner": "Svetlo u uglu",
+ "Gradient background": "Pozadina sa gradijentom",
+ "Lyrics in the panel": "Tekst pesme u panelu"
 }

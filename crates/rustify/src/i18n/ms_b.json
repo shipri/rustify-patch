@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Tetapan tema, zum dan prestasi",
  "Theme settings": "Tetapan tema",
  "Reset theme settings": "Tetapkan semula tetapan tema",
- "Color from the cover": "Warna daripada seni kulit"
+ "Color from the cover": "Warna daripada seni kulit",
+ "No animations": "Tiada animasi",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Halaman, panel, menu dan cahaya hadir serta-merta, tanpa beralih antara satu sama lain.",
+ "Window buttons in the top bar": "Butang tetingkap di bar atas",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Jalur di atas halaman menjadi miliknya, kecuali apabila panel di kanan atau pemain besar dibuka.",
+ "Show on the page": "Tunjukkan pada halaman",
+ "Light in the corner": "Cahaya di sudut",
+ "Gradient background": "Latar bergradien",
+ "Lyrics in the panel": "Lirik dalam panel"
 }

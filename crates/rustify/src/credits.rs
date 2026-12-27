@@ -34,7 +34,7 @@ impl Desk {
         let Some(mut m) = self.v.credits.take() else {
             return;
         };
-        let reduce = self.extra.reduce;
+        let reduce = self.still();
         let now = ctx.time;
         let closing = m.closing.is_some();
         let t = if reduce {

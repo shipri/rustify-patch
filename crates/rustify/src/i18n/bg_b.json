@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Настройки на темата, мащаб и производителност",
  "Theme settings": "Настройки на темата",
  "Reset theme settings": "Нулиране на настройките на темата",
- "Color from the cover": "Цвят от обложката"
+ "Color from the cover": "Цвят от обложката",
+ "No animations": "Без анимации",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Страниците, панелите, менютата и светлините са там веднага, без да преливат едно в друго.",
+ "Window buttons in the top bar": "Бутони на прозореца в горната лента",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Лентата над страниците е тяхна, освен когато е отворен панел вдясно или големият плейър.",
+ "Show on the page": "Показване на страницата",
+ "Light in the corner": "Светлина в ъгъла",
+ "Gradient background": "Фон с градиент",
+ "Lyrics in the panel": "Текст на песента в панела"
 }

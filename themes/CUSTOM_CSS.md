@@ -51,6 +51,26 @@ Rustify is not a web page. There is no layout, no font, no picture, no `url()` a
 whatever is not named here has no effect. Text should stay easy to read on what lies behind it, at
 least 4.5:1, and the background dark, because lines and lights are drawn in white over it.
 
+## The window behind the pages
+
+The glass has a gradient from the top down and a soft light in its upper right corner. Both can go, and the
+pages then lie on one color:
+
+```css
+:root {
+  --bg-top: #14121f;
+  --bg-flat: 1;
+  --bg-glow: none;
+  --accent: #c9a7ff;
+}
+```
+
+- `--bg-flat` takes 0 to 1: 1 is one color from top to bottom, 0.5 keeps half of the gradient, and without
+  it the window has all of it.
+- `--bg-glow: none` takes the light away, and `transparent` does the same. A color there gives it another
+  one, such as `rgba(255, 90, 140, 0.22)` for a pinker corner.
+- The Spotify version has a flat window of its own, so only the light changes there.
+
 The sliders for the glass under **Themes > Appearance** lie over the file. If they were moved, press **Default**
 there before you judge it.
 

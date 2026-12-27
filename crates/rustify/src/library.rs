@@ -1063,7 +1063,7 @@ impl Desk {
         }
         // Tempo and key take the place of how often a song was played.
         let tempo_w = if mix && w > 520. { 76. + (ui.ctx.measure(tr("Key"), 12.5, Weight::Medium).x + 16.).clamp(74., 110.) } else { 0. };
-        let plays = !mix && w > 860. && ts.iter().take(30).any(|t| t.playcount.is_some());
+        let plays = !mix && w > 860. && ts.iter().take(30).any(|t| t.plays().is_some());
         let flat = css::spotify();
         if self.v.selecting && canonical_uri(list.uri) == self.v.selection_uri {
             self.track_selection_bar(ui, &list);
@@ -1145,6 +1145,9 @@ impl Desk {
             // It comes at once and leaves slowly, which looks calm while the pointer goes over the songs.
             let light = ui.ctx.animate_bool(id.with("light"), inside, Tuning::new(if inside { 0.16 } else { 0.5 }, 1.));
             let on = self.current(&t.uri);
+            // Songs that the market does not offer are in playlists all the same, greyed out, and pressing
+            // one does not start the next that plays.
+            let playable = t.is_playable();
             let pickable = offline::can_download(t);
             let picked = choosing && pickable && self.v.selected_tracks.contains(&t.uri);
             if flat {
@@ -1163,17 +1166,18 @@ impl Desk {
                     let ring = Rect::from_center_size(c, Vec2::splat(18.));
                     ui.painter().stroke(ring, Corner::Capsule, 1.6, WHITE.fade(0.4 + 0.35 * hover));
                 }
-            } else if hover > 0.01 {
+            } else if hover > 0.01 && playable {
                 let glyph = if self.audio.is_on() && self.is_here(list.uri, t, i) { Icon::Pause } else { Icon::Play };
                 ui.painter().icon(index.center(), 15., glyph, WHITE.fade(hover));
             }
+            let quiet = if playable { 1. - hover } else { 1. };
             if on && hover < 0.99 && !(choosing && pickable) {
                 let old = ui.opacity;
                 ui.opacity *= 1. - hover;
                 bars(ui, index.center(), 15., self.audio.is_on());
                 ui.opacity = old;
-            } else if hover < 0.99 && !(choosing && pickable) {
-                center(ui, index, &(i + 1).to_string(), if flat { 14.5 } else { 13. }, Weight::Regular, muted_color().fade(1. - hover));
+            } else if quiet > 0.01 && !(choosing && pickable) {
+                center(ui, index, &(i + 1).to_string(), if flat { 14.5 } else { 13. }, Weight::Regular, muted_color().fade(quiet));
             }
             if list.art {
                 let z = if flat { 40. } else { h - 10. };
@@ -1183,7 +1187,7 @@ impl Desk {
             let y = b.height() * 0.5;
             let title = sub(b, text_x, if artists { y - 20. } else { y - 11. }, title_w, 22.);
             let (size, weight) = if flat { (14.5, Weight::Regular) } else { (14.5, Weight::Semibold) };
-            text(ui, title, name, size, weight, if on { accent_color() } else { WHITE });
+            text(ui, title, name, size, weight, if !playable { muted_color().fade(0.7) } else if on { accent_color() } else { WHITE });
             let (mut on_artist, mut on_album) = (false, false);
             if artists {
                 let mut artists_x = text_x;
@@ -1227,7 +1231,7 @@ impl Desk {
                     text(ui, mid(date_x, DATE_W), &when, 12.2, Weight::Regular, MUTED);
                 }
             }
-            if let Some(n) = t.playcount.filter(|_| plays) {
+            if let Some(n) = t.plays().filter(|_| plays) {
                 right(ui, mid(plays_x, 92.), &format_count(n), 12.2, Weight::Regular, MUTED);
             }
             self.heart(ui, id.with("like"), sub(b, time_x - 34., y - 17., 34., 34.), t, hover);
@@ -1256,6 +1260,8 @@ impl Desk {
                     ui.ctx.request_repaint();
                 } else if self.track_blocked(t) {
                     ui.ctx.toast(Some(Icon::Warning), tr("This artist is blocked."))
+                } else if !playable {
+                    ui.ctx.toast(Some(Icon::Warning), tr("Unavailable"))
                 } else {
                     if let Route::Search(q) = &self.route {
                         let q = q.clone();
@@ -1622,7 +1628,7 @@ impl Desk {
                 self.v.stream_note = target;
                 self.v.stream_note_at = ui.ctx.time.max(0.001);
             }
-            let t = if self.extra.reduce || self.v.stream_note_at <= 0. {
+            let t = if self.still() || self.v.stream_note_at <= 0. {
                 1.
             } else {
                 ((ui.ctx.time - self.v.stream_note_at) / 0.18).clamp(0., 1.) as f32
@@ -2017,7 +2023,7 @@ impl Desk {
             if user_data::OWN_NAME.is_none() {
                 let u = row(ui, 42.);
                 let checking = self.updater.checking();
-                let spinning = checking && !self.extra.reduce;
+                let spinning = checking && !self.still();
                 if spinning {
                     sized_spinner(ui, u.min + vec2(10., 21.), 0.9, 8.);
                 }

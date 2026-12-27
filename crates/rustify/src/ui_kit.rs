@@ -150,7 +150,11 @@ pub fn background_bleed(ctx: &mut Context, g: ImageId, c: Color, bleed: f32) {
     let theme = css::active();
     let top = theme.bg_top.unwrap_or(Color::hex(0x211c38));
     let bottom = theme.bg_bottom.unwrap_or(Color::hex(0x090911));
-    let glow_col = theme.bg_glow.unwrap_or_else(|| c.fade(0.46));
+    // A window without a gradient is one color from top to bottom, and its corner is as plain.
+    let flat = css::flat().clamp(0., 1.);
+    let bottom = if flat > 0.001 { top.lerp(bottom, 1. - flat) } else { bottom };
+    let glow_col = if css::glow() { theme.bg_glow.unwrap_or_else(|| c.fade(0.46)) } else { Color::TRANSPARENT };
+    let glow_col = if flat > 0.001 { glow_col.fade(1. - flat) } else { glow_col };
     let mut p = ctx.background();
     p.gradient(s.expand(bleed), 0., top, bottom, vec2(0.25, 1.));
     if glow_col.a > 0.001 {

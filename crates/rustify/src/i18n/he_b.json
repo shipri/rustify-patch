@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "הגדרות ערכת הנושא, זום וביצועים",
  "Theme settings": "הגדרות ערכת הנושא",
  "Reset theme settings": "איפוס הגדרות ערכת הנושא",
- "Color from the cover": "צבע מהעטיפה"
+ "Color from the cover": "צבע מהעטיפה",
+ "No animations": "בלי אנימציות",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "עמודים, פאנלים, תפריטים ואורות מופיעים מיד, בלי לעבור זה לזה.",
+ "Window buttons in the top bar": "כפתורי החלון בסרגל העליון",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "הרצועה מעל העמודים עוברת אליהם, אלא אם פאנל מימין או הנגן הגדול פתוחים.",
+ "Show on the page": "הצג בעמוד",
+ "Light in the corner": "אור בפינה",
+ "Gradient background": "רקע עם מעבר צבע",
+ "Lyrics in the panel": "מילות השיר בפאנל"
 }

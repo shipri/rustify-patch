@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Témabeállítások, nagyítás és teljesítmény",
  "Theme settings": "Témabeállítások",
  "Reset theme settings": "Témabeállítások visszaállítása",
- "Color from the cover": "Szín a borítóról"
+ "Color from the cover": "Szín a borítóról",
+ "No animations": "Nincsenek animációk",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Az oldalak, panelek, menük és fények azonnal ott vannak, átmenet nélkül.",
+ "Window buttons in the top bar": "Ablakgombok a felső sávban",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Az oldalak feletti sáv az övék, kivéve, ha jobbra panel vagy a nagy lejátszó van nyitva.",
+ "Show on the page": "Megjelenítés az oldalon",
+ "Light in the corner": "Fény a sarokban",
+ "Gradient background": "Színátmenetes háttér",
+ "Lyrics in the panel": "Dalszöveg a panelen"
 }

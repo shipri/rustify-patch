@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Temaindstillinger, zoom og ydeevne",
  "Theme settings": "Temaindstillinger",
  "Reset theme settings": "Nulstil temaindstillinger",
- "Color from the cover": "Farve fra coveret"
+ "Color from the cover": "Farve fra coveret",
+ "No animations": "Ingen animationer",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Sider, paneler, menuer og lys er der med det samme, uden at glide over i hinanden.",
+ "Window buttons in the top bar": "Vinduesknapper i øverste bjælke",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Striben over siderne bliver deres, medmindre et panel til højre eller den store afspiller er åben.",
+ "Show on the page": "Vis på siden",
+ "Light in the corner": "Lys i hjørnet",
+ "Gradient background": "Baggrund med farveovergang",
+ "Lyrics in the panel": "Sangtekst i panelet"
 }

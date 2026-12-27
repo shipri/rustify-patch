@@ -302,7 +302,7 @@ impl Desk {
                 ui.ctx.set(id.with("last"), (n, metric));
                 ui.ctx.set(manual, 0f64)
             }
-            let mode = if self.extra.reduce { LyricMode::Line } else { self.extra.lyric_mode };
+            let mode = if self.still() { LyricMode::Line } else { self.extra.lyric_mode };
             let tint = song.color.map(Color::hex).unwrap_or(accent_color()).lerp(WHITE, 0.80);
             let mut next = laid.get(active.map_or(0, |n| n + 1)).map(|r| r.0.from.saturating_sub(now).max(1));
             let mut wake = |ms: u64| next = Some(next.map_or(ms, |n| n.min(ms)));
@@ -349,9 +349,9 @@ impl Desk {
                         if lit > 0.02 {
                             let side = if centered { 0. } else if l.is_rtl { -0.6 } else { 0.6 };
                             let part = now.saturating_sub(line.from) as f32 / (line.until - line.from).max(1) as f32;
-                            dots(ui, origin + vec2(side * size, 0.), size, part, lit, shade(false, 0.), self.extra.reduce);
+                            dots(ui, origin + vec2(side * size, 0.), size, part, lit, shade(false, 0.), self.still());
                             if on {
-                                wake(if self.extra.reduce { 100 } else { 0 })
+                                wake(if self.still() { 100 } else { 0 })
                             }
                         }
                         continue;
@@ -397,7 +397,7 @@ impl Desk {
                         let origin = vec2(origin.x, vr.center().y);
                         let left = |x: &TextLayout| origin.x - x.size.x * if centered { 0.5 } else if l.is_rtl { 1. } else { 0. };
                         let at = vec2(left(&main), vr.center().y - height * 0.5);
-                        let scale = 1. + if self.extra.reduce { 0. } else { lit * if flat { 0.07 } else if big { 0.12 } else { 0.065 } };
+                        let scale = 1. + if self.still() { 0. } else { lit * if flat { 0.07 } else if big { 0.12 } else { 0.065 } };
                         let dim = shade(active.is_some_and(|x| n < x), h);
                         let bright = dim.lerp(WHITE, if on { 1. } else { lit.max(if flat { 0. } else { h * 0.5 }) });
                         // The last letters settle while the next line begins.

@@ -165,7 +165,7 @@ impl Desk {
         let full = ctx
             .animate_bool(Id::new("mix-panel-full"), expanded, motion::tune(Move::Panel, Tuning::new(0.26, 1.)))
             .clamp(0., 1.);
-        let (t, full) = if self.extra.reduce {
+        let (t, full) = if self.still() {
             (u8::from(open) as f32, u8::from(expanded) as f32)
         } else {
             (t, full)

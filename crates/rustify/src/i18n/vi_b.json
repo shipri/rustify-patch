@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Cài đặt chủ đề, thu phóng và hiệu năng",
  "Theme settings": "Cài đặt chủ đề",
  "Reset theme settings": "Đặt lại cài đặt chủ đề",
- "Color from the cover": "Màu từ ảnh bìa"
+ "Color from the cover": "Màu từ ảnh bìa",
+ "No animations": "Không hiệu ứng",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Trang, bảng, menu và ánh sáng hiện ra ngay, không chuyển tiếp qua nhau.",
+ "Window buttons in the top bar": "Nút cửa sổ trên thanh trên",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Dải phía trên các trang thuộc về chúng, trừ khi có bảng bên phải hoặc trình phát lớn đang mở.",
+ "Show on the page": "Hiện trên trang",
+ "Light in the corner": "Ánh sáng ở góc",
+ "Gradient background": "Nền chuyển màu",
+ "Lyrics in the panel": "Lời bài hát trong bảng"
 }

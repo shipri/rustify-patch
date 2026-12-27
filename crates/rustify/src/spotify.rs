@@ -23,7 +23,10 @@ const APART: f32 = 10.;
 const PICTURE: f32 = 24.;
 const LEAD: f32 = (PLACE + PICTURE) * 0.5 + 8.;
 /// What this theme lets people change.
-pub const SETTINGS: &[appearance::Setting] = &[appearance::Setting::slider("cover-color", "Color from the cover", (0., 100.), 100., "%")];
+pub const SETTINGS: &[appearance::Setting] = &[
+    appearance::Setting::slider("cover-color", "Color from the cover", (0., 100.), 100., "%"),
+    appearance::Setting::switch("lyrics-in-panel", "Lyrics in the panel", true),
+];
 const PLACES: [(Icon, &str, Route); 3] = [(Icon::Palette, "Themes", Route::Themes), (Icon::Clock, "Recents", Route::Recents(0)), (Icon::Folder, "Local files", Route::Files)];
 
 /// Color of the panels.
@@ -65,13 +68,19 @@ impl Desk {
         let (t, s) = (self.look, ctx.screen);
         let gap = t.gap;
         self.v.library_typing = false;
-        let strip = if self.v.fullscreen { 0. } else { chrome::top_inset(34.) };
         let song = self.audio.now_playing.clone();
         let mix_editor = self.mixer.editor.is_some();
         let (mix_t, mix_full) = if mix_editor { self.mix_panel_motion(ctx) } else { (0., 0.) };
-        // Lyrics take the place of the page, everything else opens next to it.
-        let pane_mode = !mix_editor && !matches!(self.v.pane, Pane::None | Pane::Lyrics);
-        let lyrics_mode = !mix_editor && self.v.pane == Pane::Lyrics;
+        // With the buttons of the window in the bar there is no strip above the top bar. The editor of a mix
+        // takes the whole window, and the panel on the right lies in the corner of those buttons, so both keep
+        // that strip.
+        let in_bar = self.frame_in_bar() && !mix_editor && self.v.pane == Pane::None;
+        let strip = if self.v.fullscreen { 0. } else if in_bar { chrome::PULL } else { chrome::top_inset(34.) };
+        // The lyrics lie in the panel next to the page, as the rest does. A press in that panel, or the theme
+        // setting, sends them over the page instead.
+        let wide = self.v.lyrics_page || !self.extra.theme_switch("lyrics-in-panel");
+        let pane_mode = !mix_editor && self.v.pane != Pane::None && (self.v.pane != Pane::Lyrics || !wide);
+        let lyrics_mode = !mix_editor && self.v.pane == Pane::Lyrics && wide;
         if pane_mode {
             self.v.last_pane = self.v.pane;
         }
@@ -117,7 +126,12 @@ impl Desk {
 
         self.dj.anchor = dj::NOWHERE;
         if expand < 0.999 {
-            self.top_bar(ctx, rect(0., strip, s.width(), TOP), 1. - expand);
+            // The buttons of the window take the end of that bar when they lie in it.
+            let top_line = rect(0., strip, s.width() - if in_bar { chrome::CONTROLS } else { 0. }, TOP);
+            self.top_bar(ctx, top_line, 1. - expand);
+            if in_bar {
+                chrome::set_bar(Some(top_line))
+            }
             if !full_page {
                 slab("library", shelf).presence(1. - expand).show(ctx, |ui| {
                     ui.clip = ui.clip.intersect(shelf);
@@ -517,8 +531,14 @@ impl Desk {
             ui.painter().fill(a, corner(), color);
             let pad = if a.width() < 700. { 24. } else { 64. };
             self.verse(ui, a.shrink2(vec2(pad, 16.)), song, self.audio.position_ms, true);
+            // Back to the panel that they come from, where the theme still has one.
+            let panel = self.extra.theme_switch("lyrics-in-panel");
+            if panel && icon(ui, "lyrics-panel", sub(a, a.width() - 84., 12., 36., 36.), Icon::ArrowsIn, tr("Lyrics in the panel"), false) {
+                self.v.lyrics_page = false
+            }
             if icon(ui, "close-lyrics", sub(a, a.width() - 48., 12., 36., 36.), Icon::Close, tr("Close panel"), false) {
-                self.v.pane = Pane::None
+                self.v.pane = Pane::None;
+                self.v.lyrics_page = false
             }
         })
     }

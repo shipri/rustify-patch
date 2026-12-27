@@ -975,5 +975,13 @@
  "Theme settings, zoom and performance": "Réglages du thème, zoom et performances",
  "Theme settings": "Réglages du thème",
  "Reset theme settings": "Réinitialiser les réglages du thème",
- "Color from the cover": "Couleur de la pochette"
+ "Color from the cover": "Couleur de la pochette",
+ "No animations": "Aucune animation",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Les pages, les panneaux, les menus et les lumières sont là d’un coup, sans transition.",
+ "Window buttons in the top bar": "Boutons de fenêtre dans la barre du haut",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "La bande au-dessus des pages leur revient, sauf si un panneau à droite ou le grand lecteur est ouvert.",
+ "Show on the page": "Afficher sur la page",
+ "Light in the corner": "Lumière dans le coin",
+ "Gradient background": "Fond dégradé",
+ "Lyrics in the panel": "Paroles dans le panneau"
 }

@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Temainnstillinger, zoom og ytelse",
  "Theme settings": "Temainnstillinger",
  "Reset theme settings": "Tilbakestill temainnstillinger",
- "Color from the cover": "Farge fra omslaget"
+ "Color from the cover": "Farge fra omslaget",
+ "No animations": "Ingen animasjoner",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Sider, paneler, menyer og lys er der med en gang, uten å gli over i hverandre.",
+ "Window buttons in the top bar": "Vindusknapper i øverste linje",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Stripen over sidene blir deres, med mindre et panel til høyre eller den store spilleren er åpen.",
+ "Show on the page": "Vis på siden",
+ "Light in the corner": "Lys i hjørnet",
+ "Gradient background": "Bakgrunn med overgang",
+ "Lyrics in the panel": "Sangtekst i panelet"
 }

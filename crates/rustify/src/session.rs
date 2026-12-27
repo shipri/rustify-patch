@@ -720,16 +720,22 @@ impl Desk {
     /// have their switches at the edge that the sheet takes, so they close whatever lies there.
     fn uncover(&mut self, r: &Route) {
         let settings = css::apple() && *r == Route::Settings;
-        if self.v.pane == Pane::Lyrics && css::spotify() || settings {
+        if self.v.pane == Pane::Lyrics && css::spotify() && self.v.lyrics_page {
+            // They go back into the panel they came from, and the page that opens is seen.
+            self.v.lyrics_page = false;
+            self.v.pane = Pane::None
+        }
+        if settings {
             self.v.pane = Pane::None;
             // Not sliding away over the settings.
-            self.v.pane_at_once = settings
+            self.v.pane_at_once = true
         }
     }
     pub fn switch(&mut self, r: Route) {
         // The page that is left lies under the lyrics or the big player. It does not show up again
         // only to go.
-        let covered = self.v.expanded || css::spotify() && self.v.pane == Pane::Lyrics;
+        // The page that is left lies under the big player, and under lyrics that were sent over it.
+        let covered = self.v.expanded || css::spotify() && self.v.pane == Pane::Lyrics && self.v.lyrics_page;
         self.v.menu = None;
         self.v.cover_view = None;
         self.v.selecting = false;
@@ -2022,7 +2028,9 @@ impl Desk {
         } else {
             Quality::Reduced
         };
-        ctx.theme.reduce_motion = self.extra.reduce;
+        // Without any animation every spring arrives in its frame, and what is drawn while one runs is not.
+        ctx.theme.reduce_motion = self.still();
+        ctx.theme.still = self.extra.no_motion;
         for _ in 0..10 {
             let Some(evt) = self.waiting.pop_front().or_else(|| self.rx.try_recv().ok()) else { break };
             match evt {

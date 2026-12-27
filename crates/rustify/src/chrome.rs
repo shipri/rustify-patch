@@ -6,12 +6,25 @@ use std::cell::Cell;
 
 /// Height of the strip that moves the window, in points.
 const STRIP: f32 = 36.;
-/// Width kept free for the window controls at the right end of the strip.
-const CONTROLS: f32 = 105.;
+/// Width kept free for the window controls at the right end of the strip, and of a bar that they lie in.
+pub const CONTROLS: f32 = 105.;
 pub const OWN_FRAME: bool = !cfg!(target_os = "macos");
 /// Size of a window button in the Apple Music version: as wide as in Windows 11, and as tall as the line with
 /// the buttons of the page, so that all of their signs are in one row.
 const BUTTON: Vec2 = vec2(46., 52.);
+
+thread_local! {
+    /// Where the buttons lie when they are in the bar of the app: that line of the bar, or nothing for a
+    /// strip of their own above it. Whoever draws that bar says it, each frame.
+    static BAR: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+}
+/// Says where the buttons of the window lie this frame. `None` gives them the strip above the pages back.
+pub fn set_bar(line: Option<Rect>) {
+    BAR.with(|bar| bar.set(line))
+}
+fn bar_line() -> Option<Rect> {
+    BAR.with(std::cell::Cell::get)
+}
 
 #[cfg(any(windows, target_os = "macos"))]
 use rust_glass::winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -744,6 +757,9 @@ enum Zone {
 /// Thickness of the edges that resize the window, and how far a corner
 /// reaches along them.
 const EDGE: f32 = 7.;
+/// How far the window is pulled from its edge. A bar that lies at the very top keeps that much free, or a
+/// press near its upper edge would resize the window instead.
+pub const PULL: f32 = EDGE;
 const CORNER: f32 = 16.;
 
 fn zone(p: Vec2, size: Vec2, maximized: bool) -> Zone {
@@ -830,8 +846,20 @@ fn frame(ui: &mut Ui, maximized: bool, bar: Rect) -> Option<Action> {
 }
 
 /// The place of a window button, from the left.
-fn button(screen: Rect, n: usize) -> Rect {
-    rect(screen.right() - 101. + n as f32 * 30., 8., 30., 26.)
+fn button(screen: Rect, n: usize, y: f32) -> Rect {
+    rect(screen.right() - 101. + n as f32 * 30., y, 30., 26.)
+}
+/// How far down the buttons lie: in a strip of their own, or in the middle of the line of the bar.
+fn button_row() -> f32 {
+    bar_line().map_or(8., |line| (line.center().y - 13.).max(0.))
+}
+/// What holds the buttons, and what the pointer lights them up in: a surface over the three of them.
+fn button_cluster(screen: Rect) -> Rect {
+    if bar_line().is_some() {
+        rect(screen.right() - 102., button_row() - 1., 92., 28.)
+    } else {
+        rect(screen.right() - 102., 8., 92., 26.)
+    }
 }
 
 /// Title and window buttons. `native` leaves moving and resizing to the
@@ -839,23 +867,36 @@ fn button(screen: Rect, n: usize) -> Rect {
 pub fn strip(ctx: &mut Context, maximized: bool, native: bool) -> Option<Action> {
     let a = ctx.screen;
     let id = Id::new("chrome");
+    let (y, cluster) = (button_row(), button_cluster(a));
+    let in_bar = bar_line().is_some();
     // Above modal scrims, so an open dialog never traps the window.
     let layer = ctx.layer(id, Order::Popup);
     let mut ui = Ui::new(ctx, layer, id, a);
+    // In the bar of the app the window moves by that line, where it has nothing to press, so that a field or
+    // a button under the pointer keeps its press.
+    let handle = if !in_bar {
+        rect(0., 0., a.width() - CONTROLS, STRIP)
+    } else if ui.ctx.pressable_at_pointer().is_none() {
+        rect(0., 0., a.width(), bar_line().map_or(STRIP, |line| line.height()))
+    } else {
+        Rect::default()
+    };
     let mut action = if native {
         None
     } else {
-        frame(&mut ui, maximized, rect(0., 0., a.width() - CONTROLS, STRIP))
+        frame(&mut ui, maximized, handle)
     };
-    text(
-        &mut ui,
-        rect(24., 7., 100., 26.),
-        "Rustify",
-        13.,
-        Weight::Bold,
-        text_color(),
-    );
-    let bar = rect(a.right() - 102., 8., 92., 26.);
+    if !in_bar {
+        text(
+            &mut ui,
+            rect(24., 7., 100., 26.),
+            "Rustify",
+            13.,
+            Weight::Bold,
+            text_color(),
+        );
+    }
+    let bar = cluster;
     let over = ui.interact(ui.make_id("bar"), bar, Sense::Hover).hovered;
     let theme = css::active();
     let idle = theme.icon_color.unwrap_or_else(muted_color);
@@ -875,7 +916,7 @@ pub fn strip(ctx: &mut Context, maximized: bool, native: bool) -> Option<Action>
     .into_iter()
     .enumerate()
     {
-        let b = button(a, n);
+        let b = button(a, n, y);
         let (r, h) = hit(&mut ui, n, b, label);
         let d = press(&mut ui, &r);
         if r.hovered {
@@ -1025,7 +1066,7 @@ pub fn controls(ctx: &mut Context, w: &Window) {
     }
     #[cfg(windows)]
     {
-        let (b, k) = (if css::apple() { maximize_place(ctx) } else { button(ctx.screen, 1) }, ctx.pixels_per_point);
+        let (b, k) = (if css::apple() { maximize_place(ctx) } else { button(ctx.screen, 1, button_row()) }, ctx.pixels_per_point);
         let px = |v: f32| (v * k).round() as i32;
         *MAXIMIZE.lock().unwrap_or_else(|e| e.into_inner()) =
             RECT { left: px(b.left()), top: px(b.top()), right: px(b.right()), bottom: px(b.bottom()) };
@@ -1229,6 +1270,22 @@ mod tests {
     }
 
     #[test]
+    fn the_buttons_of_the_window_lie_in_the_line_of_the_bar() {
+        let screen = Rect { min: vec2(0., 0.), max: vec2(900., 600.) };
+        let strip = button(screen, 0, button_row());
+        assert_eq!((strip.left(), strip.top()), (799., 8.), "a strip of their own, as before");
+        // In the line of the bar they are in its middle, and the pointer finds them there.
+        set_bar(Some(rect(40., 0., 600., 52.)));
+        let in_bar = button(screen, 0, button_row());
+        assert_eq!(in_bar.center().y, 26.);
+        assert_eq!((in_bar.left(), in_bar.width(), in_bar.height()), (799., 30., 26.));
+        assert_eq!(button_cluster(screen), rect(798., 12., 92., 28.), "the surface is over them, not over the bar");
+        set_bar(None);
+        assert_eq!(button_row(), 8.);
+        assert_eq!(button_cluster(screen), rect(screen.right() - 102., 8., 92., 26.));
+    }
+
+    #[test]
     fn a_widget_over_the_strip_wins() {
         let mut c = Context::new();
         for (t, ev) in [
@@ -1335,7 +1392,7 @@ mod tests {
             ctx.end_frame();
             let hit = |n: usize| unsafe {
                 let b = buttons(&ctx, false);
-                let c = if css::apple() { vec2(b.left() + b.width() * (n as f32 + 0.5) / 3., b.center().y) } else { button(ctx.screen, n).center() } * scale;
+                let c = if css::apple() { vec2(b.left() + b.width() * (n as f32 + 0.5) / 3., b.center().y) } else { button(ctx.screen, n, button_row()).center() } * scale;
                 let mut p = POINT { x: c.x as i32, y: c.y as i32 };
                 assert!(ClientToScreen(hwnd, &mut p).as_bool());
                 let at = LPARAM((p.y << 16 | p.x & 0xffff) as isize);

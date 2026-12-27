@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Temainställningar, zoom och prestanda",
  "Theme settings": "Temainställningar",
  "Reset theme settings": "Återställ temainställningar",
- "Color from the cover": "Färg från omslaget"
+ "Color from the cover": "Färg från omslaget",
+ "No animations": "Inga animeringar",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Sidor, paneler, menyer och ljus finns där direkt, utan att glida in i varandra.",
+ "Window buttons in the top bar": "Fönsterknappar i översta raden",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Remsan över sidorna blir deras, om inte en panel till höger eller den stora spelaren är öppen.",
+ "Show on the page": "Visa på sidan",
+ "Light in the corner": "Ljus i hörnet",
+ "Gradient background": "Bakgrund med toning",
+ "Lyrics in the panel": "Låttext i panelen"
 }

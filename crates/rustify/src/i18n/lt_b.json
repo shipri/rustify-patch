@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Temos nustatymai, mastelis ir našumas",
  "Theme settings": "Temos nustatymai",
  "Reset theme settings": "Atkurti temos nustatymus",
- "Color from the cover": "Spalva iš viršelio"
+ "Color from the cover": "Spalva iš viršelio",
+ "No animations": "Be animacijų",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Puslapiai, skydeliai, meniu ir šviesos atsiranda iš karto, nepereldami vienas į kitą.",
+ "Window buttons in the top bar": "Lango mygtukai viršutinėje juostoje",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Juosta virš puslapių priklauso jiems, nebent dešinėje atidarytas skydelis arba didelis grotuvas.",
+ "Show on the page": "Rodyti puslapyje",
+ "Light in the corner": "Šviesa kampe",
+ "Gradient background": "Gradientinis fonas",
+ "Lyrics in the panel": "Dainos žodžiai skydelyje"
 }

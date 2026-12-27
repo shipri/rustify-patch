@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "テーマの設定、ズーム、パフォーマンス",
  "Theme settings": "テーマの設定",
  "Reset theme settings": "テーマの設定をリセット",
- "Color from the cover": "アートワークの色"
+ "Color from the cover": "アートワークの色",
+ "No animations": "アニメーションなし",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "ページ、パネル、メニュー、光は切り替わらずにすぐ表示されます。",
+ "Window buttons in the top bar": "上部バーのウィンドウボタン",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "右のパネルや大きなプレーヤーが開いていないとき、ページ上の帯はこのボタンのものになります。",
+ "Show on the page": "ページに表示",
+ "Light in the corner": "角の光",
+ "Gradient background": "グラデーションの背景",
+ "Lyrics in the panel": "パネルの歌詞"
 }

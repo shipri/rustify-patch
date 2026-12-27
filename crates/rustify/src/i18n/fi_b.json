@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Teeman asetukset, zoomaus ja suorituskyky",
  "Theme settings": "Teeman asetukset",
  "Reset theme settings": "Palauta teeman asetukset",
- "Color from the cover": "Väri kansikuvasta"
+ "Color from the cover": "Väri kansikuvasta",
+ "No animations": "Ei animaatioita",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Sivut, paneelit, valikot ja valot ovat heti paikallaan, siirtymättä toisiinsa.",
+ "Window buttons in the top bar": "Ikkunan painikkeet yläpalkissa",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Sivujen yläpuolinen kaista on niiden, ellei oikealla ole paneelia tai suurta soitinta auki.",
+ "Show on the page": "Näytä sivulla",
+ "Light in the corner": "Valo kulmassa",
+ "Gradient background": "Liukuväritausta",
+ "Lyrics in the panel": "Sanat paneelissa"
 }

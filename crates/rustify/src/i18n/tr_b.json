@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Tema ayarları, yakınlaştırma ve performans",
  "Theme settings": "Tema ayarları",
  "Reset theme settings": "Tema ayarlarını sıfırla",
- "Color from the cover": "Kapaktan gelen renk"
+ "Color from the cover": "Kapaktan gelen renk",
+ "No animations": "Animasyon yok",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Sayfalar, paneller, menüler ve ışıklar birbirine geçmeden hemen orada.",
+ "Window buttons in the top bar": "Üst çubukta pencere düğmeleri",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Sayfaların üstündeki şerit onlara geçer, sağda bir panel ya da büyük oynatıcı açık değilse.",
+ "Show on the page": "Sayfada göster",
+ "Light in the corner": "Köşedeki ışık",
+ "Gradient background": "Degradeli arka plan",
+ "Lyrics in the panel": "Panelde şarkı sözleri"
 }

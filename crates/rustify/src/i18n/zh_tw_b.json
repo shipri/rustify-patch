@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "主題設定、縮放和效能",
  "Theme settings": "主題設定",
  "Reset theme settings": "重設主題設定",
- "Color from the cover": "封面顏色"
+ "Color from the cover": "封面顏色",
+ "No animations": "無動畫",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "頁面、面板、選單與光效立即出現，不再互相過渡。",
+ "Window buttons in the top bar": "頂列中的視窗按鈕",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "右側面板或大播放器未開啟時，頁面上方的長條歸它們使用。",
+ "Show on the page": "在頁面顯示",
+ "Light in the corner": "角落的光",
+ "Gradient background": "漸層背景",
+ "Lyrics in the panel": "面板中的歌詞"
 }

@@ -976,5 +976,13 @@
  "Theme settings, zoom and performance": "Ajustes del tema, zoom y rendimiento",
  "Theme settings": "Ajustes del tema",
  "Reset theme settings": "Restablecer ajustes del tema",
- "Color from the cover": "Color de la portada"
+ "Color from the cover": "Color de la portada",
+ "No animations": "Sin animaciones",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Páginas, paneles, menús y luces aparecen de golpe, sin pasar de uno a otro.",
+ "Window buttons in the top bar": "Botones de la ventana en la barra superior",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "La franja sobre las páginas es suya, salvo que haya un panel a la derecha o el reproductor grande abierto.",
+ "Show on the page": "Mostrar en la página",
+ "Light in the corner": "Luz en la esquina",
+ "Gradient background": "Fondo con degradado",
+ "Lyrics in the panel": "Letra en el panel"
 }

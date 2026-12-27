@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Thema-instellingen, zoom en prestaties",
  "Theme settings": "Thema-instellingen",
  "Reset theme settings": "Thema-instellingen resetten",
- "Color from the cover": "Kleur van de hoes"
+ "Color from the cover": "Kleur van de hoes",
+ "No animations": "Geen animaties",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Pagina’s, panelen, menu’s en lichten zijn er meteen, zonder in elkaar over te gaan.",
+ "Window buttons in the top bar": "Vensterknoppen in de bovenbalk",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "De strook boven de pagina’s is van hen, tenzij rechts een paneel of de grote speler open is.",
+ "Show on the page": "Op de pagina tonen",
+ "Light in the corner": "Licht in de hoek",
+ "Gradient background": "Achtergrond met verloop",
+ "Lyrics in the panel": "Songtekst in het paneel"
 }

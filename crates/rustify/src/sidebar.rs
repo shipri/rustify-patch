@@ -195,15 +195,15 @@ impl Desk {
     }
     /// What is open next to the page: the song that plays, the queue, or devices.
     pub fn side_panel(&mut self, ui: &mut Ui) {
-        const PANES: [Pane; 4] = [Pane::Queue, Pane::Connect, Pane::AudioOutput, Pane::Details];
-        let code = |p: Pane| PANES.iter().position(|x| *x == p).unwrap_or(3) as u8;
+        const PANES: [Pane; 5] = [Pane::Queue, Pane::Connect, Pane::AudioOutput, Pane::Details, Pane::Lyrics];
+        let code = |p: Pane| PANES.iter().position(|x| *x == p).unwrap_or(PANES.len() - 1) as u8;
         let now = ui.ctx.time;
         if self.v.pane_seen != Some(self.v.pane) {
             self.v.pane_prev = self.v.pane_seen;
             self.v.pane_at = now;
             self.v.pane_seen = Some(self.v.pane)
         }
-        let t = if self.extra.reduce { 1. } else { ((now - self.v.pane_at) / motion::secs(Move::Panel, OPENS)).clamp(0., 1.) as f32 };
+        let t = if self.still() { 1. } else { ((now - self.v.pane_at) / motion::secs(Move::Panel, OPENS)).clamp(0., 1.) as f32 };
         let mut a = ui.available();
         if self.v.pane_prev.is_none() {
             // It comes from where the strip was.
@@ -234,11 +234,29 @@ impl Desk {
         if pane == Pane::Queue {
             return self.queue_view(ui, head, body);
         }
+        if pane == Pane::Lyrics {
+            return self.lyrics_view(ui, a, head, body);
+        }
         let title = if pane == Pane::Connect { tr("Devices") } else { tr("Audio output") };
         text(ui, sub(head, 0., 0., head.width() - 36., HEAD), title, TEXT, Weight::Bold, WHITE);
         ui.in_rect("body", body.shrink2(vec2(PAD, 0.)), |ui| {
             ui.spacing = 12.;
             if pane == Pane::Connect { self.connect_pane(ui) } else { self.devices(ui) }
+        });
+    }
+
+    /// The words of the song that plays, in the panel. A press at the top right sends them over the page.
+    fn lyrics_view(&mut self, ui: &mut Ui, a: Rect, head: Rect, body: Rect) {
+        let corner = Rect::from_center_size(vec2(a.right() - 59., head.center().y), Vec2::splat(28.));
+        if icon(ui, "lyrics-page", corner, Icon::ArrowsOut, tr("Show on the page"), false) {
+            self.v.lyrics_page = true
+        }
+        text(ui, sub(head, 0., 0., head.width() - 72., HEAD), tr("Lyrics"), TEXT, Weight::Bold, WHITE);
+        ui.in_rect("lyrics", body.shrink2(vec2(PAD, 0.)), |ui| match self.audio.now_playing.clone() {
+            Some(t) => self.verse(ui, ui.available(), &t, self.audio.position_ms, false),
+            None => {
+                state(ui, Icon::Lyrics, tr("No lyrics yet"), tr("They appear when a song plays"), None);
+            }
         });
     }
 
@@ -273,7 +291,7 @@ impl Desk {
     }
     /// How much the tab that was picked last is there already.
     pub fn queue_tab_shown(&self, ctx: &mut Context) -> f32 {
-        let t = if self.extra.reduce { 1. } else { ((ctx.time - self.v.queue_tab_at) / 0.16).clamp(0., 1.) as f32 };
+        let t = if self.still() { 1. } else { ((ctx.time - self.v.queue_tab_at) / 0.16).clamp(0., 1.) as f32 };
         if t < 1. {
             ctx.request_repaint()
         }

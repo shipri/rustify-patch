@@ -743,7 +743,9 @@ impl App for Rustify {
             if let Some(w) = self.window.as_deref() { self.mini.exit(w); }
             self.apply_skin(ctx);
             background(ctx, self.glow.unwrap(), 0x8056fa);
-            self.login_screen(ctx)
+            self.login_screen(ctx);
+            // No pages to say where the buttons of the window lie.
+            chrome::set_bar(None)
         }
         if drew_mini {
             chrome::no_controls()

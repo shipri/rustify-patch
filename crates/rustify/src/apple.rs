@@ -1783,7 +1783,7 @@ impl Desk {
     /// What the button with three lines sorts on this page, if anything.
     fn sorted_here(&self, place: Option<Place>, page: Option<&Page>) -> Option<Sorted> {
         // The first songs tell for all of them whether Spotify counted.
-        let songs = |l: &PlaylistPage, liked: bool| Sorted::Songs { uri: l.uri.clone(), liked, plays: l.tracks.iter().take(50).any(|t| t.playcount.is_some()) };
+        let songs = |l: &PlaylistPage, liked: bool| Sorted::Songs { uri: l.uri.clone(), liked, plays: l.tracks.iter().take(50).any(|t| t.plays().is_some()) };
         match (place, page) {
             (Some(p @ (Place::Albums | Place::Playlists)), _) => Some(Sorted::Cards(p)),
             (Some(Place::Songs), _) => match self.pages.get(&Route::item(LIKED)).map(AsRef::as_ref) {
@@ -3288,7 +3288,7 @@ impl Desk {
         let lead = if list.art { 92. } else { 42. };
         // Right edge of the time, with the menu behind it.
         let time = w - 55.;
-        let plays = record && ts.iter().any(|t| t.playcount.is_some());
+        let plays = record && ts.iter().any(|t| t.plays().is_some());
         let dated = !record && ts.iter().take(30).any(|t| !t.added_at.is_empty());
         let kind = match (record, plays, dated) {
             (true, true, _) => Columns::Plays,
@@ -3308,7 +3308,7 @@ impl Desk {
         // The third one needs what its longest words take, with the gaps on both sides.
         let words = match kind {
             Columns::Plays => {
-                let most = ts.iter().filter_map(|t| t.playcount).max().unwrap_or(0);
+                let most = ts.iter().filter_map(|t| t.plays()).max().unwrap_or(0);
                 ui.ctx.measure(&format_count(most), 13., Weight::Regular).x.max(ui.ctx.measure(tr("Plays"), 11., Weight::Semibold).x)
             }
             Columns::Dated => {
@@ -3334,7 +3334,7 @@ impl Desk {
         // Without columns the plays stand in front of the heart, and below the title where that would have
         // too little room next to them.
         // The largest number is not always the widest one.
-        let count_w = if plays && !named { ts.iter().filter_map(|t| t.playcount).map(|n| ui.ctx.measure(&format_count(n), 13., Weight::Regular).x).fold(0., f32::max).ceil() + 2. } else { 0. };
+        let count_w = if plays && !named { ts.iter().filter_map(|t| t.plays()).map(|n| ui.ctx.measure(&format_count(n), 13., Weight::Regular).x).fold(0., f32::max).ceil() + 2. } else { 0. };
         // They go there as far as the sheet is out, or on their own when the window gets narrower.
         let [down, left] = if plays && !named {
             let ends = ends.unwrap_or(room.ends(w));
@@ -3399,7 +3399,7 @@ impl Desk {
         let (mut usual, mut popular) = ("", None);
         if record {
             usual = ts.iter().map(|t| t.artist_names.as_str()).min_by_key(|s| s.len()).unwrap_or_default();
-            let mut counts: Vec<u64> = ts.iter().filter_map(|t| t.playcount).collect();
+            let mut counts: Vec<u64> = ts.iter().filter_map(|t| t.plays()).collect();
             counts.sort_unstable();
             popular = counts.get(counts.len() * 3 / 4).copied().filter(|_| counts.len() > 4)
         }
@@ -3446,6 +3446,8 @@ impl Desk {
             let menu = matches!(&self.v.menu, Some(Menu::Song(song, _) | Menu::Short(song, _)) if song.uri == t.uri);
             let hover = ui.ctx.animate_bool(id.with("inside"), r.hovered || self.over(ui, b) || menu, Tuning::SNAP).clamp(0., 1.);
             let on = self.current(&t.uri);
+            // What the market does not offer is greyed out, and a press does not start another song.
+            let playable = t.is_playable();
             let pickable = offline::can_download(t);
             let picked = choosing && pickable && self.v.selected_tracks.contains(&t.uri);
             // One line at a time is picked with a click, and is as blue as in the sidebar.
@@ -3457,7 +3459,7 @@ impl Desk {
             if i + 1 < n {
                 ui.painter().fill(sub(b, lead - 2., h - 0.5, w - lead - 10., 1.), 0., Color::white(0.1))
             }
-            if t.playcount.zip(popular).is_some_and(|(n, least)| n >= least) {
+            if t.plays().zip(popular).is_some_and(|(n, least)| n >= least) {
                 ui.painter().fill(Rect::from_center_size(vec2(b.left() - 7., mid), Vec2::splat(5.)), Corner::Capsule, Color::white(0.5))
             }
             let spot = Rect::from_center_size(vec2(b.left() + 20., mid), vec2(34., 30.));
@@ -3493,10 +3495,10 @@ impl Desk {
             let kept = self.kept(&t.uri) != offline::Kept::No;
             let marks = if t.explicit { 18. } else { 0. };
             let wide = ui.ctx.measure(name, 13., Weight::Medium).x.min(title_w - marks);
-            let count = t.playcount.map(format_count).filter(|_| plays && !named);
+            let count = t.plays().map(format_count).filter(|_| plays && !named);
             let lines = if below || kept { 1. } else if count.is_some() { down } else { 0. };
             let top = rect(b.left() + lead, mid - lerp(10., 18., lines), wide + 1., 20.);
-            text(ui, top, name, 13., Weight::Medium, if t.is_playable() || !record { WHITE } else { FAINT });
+            text(ui, top, name, 13., Weight::Medium, if playable { WHITE } else { FAINT });
             if t.explicit {
                 explicit(ui, top.right(), top.center().y);
             }
@@ -3555,7 +3557,7 @@ impl Desk {
             if dated && behind > 0.01 {
                 text(ui, sub(b, third.0, 0., third.1, h), &format_added_at(&t.added_at), 13., Weight::Regular, muted)
             }
-            if let Some(count) = t.playcount.filter(|_| plays && behind > 0.01) {
+            if let Some(count) = t.plays().filter(|_| plays && behind > 0.01) {
                 text(ui, sub(b, third.0, 0., third.1, h), &format_count(count), 13., Weight::Regular, muted)
             }
             ui.opacity = old;
@@ -3588,6 +3590,8 @@ impl Desk {
                     }
                 } else if self.track_blocked(t) {
                     ui.ctx.toast(Some(Icon::Warning), tr("This artist is blocked."))
+                } else if !playable {
+                    ui.ctx.toast(Some(Icon::Warning), tr("Unavailable"))
                 } else {
                     if let Route::Search(q) = &self.route {
                         let q = q.clone();

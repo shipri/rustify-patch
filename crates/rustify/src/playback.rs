@@ -557,7 +557,7 @@ impl Desk {
     }
     /// How far the change to the current track has come, from 0 to 1.
     fn track_change(&self, ui: &mut Ui) -> f32 {
-        if self.extra.reduce || self.v.bar_old.is_none() {
+        if self.still() || self.v.bar_old.is_none() {
             return 1.;
         }
         let x = stage::phase(ui.ctx.time, self.v.bar_since, 0.34);
@@ -912,6 +912,10 @@ impl Desk {
             self.v.pane = Pane::None
         }
         self.v.pane = if self.v.pane == pane { Pane::None } else { pane };
+        if self.v.pane != Pane::Lyrics {
+            // The lyrics in the panel begin there again, and not over the page.
+            self.v.lyrics_page = false
+        }
         match self.v.pane {
             Pane::Connect => self.connect.refresh(),
             // The Apple Music version has no button to look for new ones, and does so each time.

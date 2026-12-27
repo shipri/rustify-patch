@@ -222,6 +222,14 @@ impl Desk {
         if self.finds(&["Zoom level", "zoom", "scale"]) {
             self.zoom_level(ui)
         }
+        // The button of a window that brings its own line, as the Music version does, is not there twice.
+        if chrome::own_frame() && !css::apple() && self.finds(&["Window buttons in the top bar", "window", "buttons", "title bar"]) {
+            if self.setting_switch(ui, tr("Window buttons in the top bar"), self.extra.frame_in_bar) {
+                self.extra.frame_in_bar ^= true;
+                self.save()
+            }
+            self.say(ui, tr("Their strip above the pages goes to them. The buttons go back to a strip of their own while a panel on the right or the big player is open."));
+        }
         if icons::TO_CHOOSE && self.finds(&["App icon", "icon", "logo", "Glass", "Dark", "Graphite", "Silver", "Midnight", "Classic"]) {
             self.app_icon(ui)
         }
@@ -270,6 +278,11 @@ impl Desk {
             self.extra.reduce ^= true;
             self.save()
         }
+        if self.setting_switch(ui, tr("No animations"), self.extra.no_motion) {
+            self.extra.no_motion ^= true;
+            self.save()
+        }
+        self.say(ui, tr("Pages, panels, menus and lights are there at once, without going over into one another."));
     }
 }
 

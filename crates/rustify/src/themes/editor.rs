@@ -1,7 +1,7 @@
 //! What can be changed on the page of a theme: its shape, which the settings keep, or the colors of a color
 //! theme of the listener's own, which are in its file.
 use super::*;
-use library::{color_row, setting_row, slider_in};
+use library::{color_row, setting_row, slider_in, toggle_in};
 
 /// What the sizes of [`css::SIZES`] are called, in their order. The last two of them are not here: the
 /// settings of the glass have them.
@@ -17,13 +17,14 @@ pub(super) const SIZES: [&str; css::SIZES.len() - 2] = [
 ];
 type Picked = (&'static str, &'static str, fn(&CustomTheme) -> Option<Color>, Color);
 /// Name, variable, field, and what it is in a version that says nothing about it.
-const COLORS: [Picked; 13] = [
+const COLORS: [Picked; 14] = [
     ("Accent", "--accent", |t| t.accent, ACCENT),
     ("Text", "--text", |t| t.text, WHITE),
     ("Muted text", "--muted", |t| t.muted, MUTED),
     ("Icons", "--icon-color", |t| t.icon_color, MUTED),
     ("Background", "--bg-top", |t| t.bg_top, css::USUAL_BG[0]),
     ("Background at the bottom", "--bg-bottom", |t| t.bg_bottom, css::USUAL_BG[1]),
+    ("Light in the corner", "--bg-glow", |t| t.bg_glow, css::USUAL_BG[0]),
     ("Panels and cards", "--surface-bg", |t| t.surface_bg, Color::hex(0x3c3650)),
     ("Buttons", "--button-bg", |t| t.button_bg, Color::hex(0x4a4163)),
     ("Button text", "--button-color", |t| t.button_color, WHITE),
@@ -174,11 +175,18 @@ impl Desk {
         for (label, var, field, usual) in COLORS {
             let own = field(&theme.colors);
             let mut value = own.map(|c| c.to_hex() & 0xffffff);
-            if color_row(ui, label, tr(label), &mut value, field(&shown).unwrap_or(usual)) {
-                // How clear it is stays as it was.
-                let value = value.map(|hex| written(Color { a: own.map_or(1., |c| c.a), ..Color::hex(hex) }));
+            let seen = field(&shown).unwrap_or(usual);
+            if color_row(ui, label, tr(label), &mut value, seen) {
+                // How clear it is stays as it was, or as the version shows it where the theme says nothing.
+                let value = value.map(|hex| written(Color { a: own.unwrap_or(seen).a, ..Color::hex(hex) }));
                 css = Some(with_var(&theme.css, var, value.as_deref()))
             }
+        }
+        // The gradient from the top down can go, as the file can say it too.
+        let flat = theme.colors.bg_flat.is_some_and(|v| v >= 0.5);
+        let label = tr("Gradient background");
+        if toggle_in(ui, setting_row(ui, label, 52.), label, !flat) {
+            css = Some(with_var(&theme.css, "--bg-flat", (!flat).then_some("1")))
         }
         if let Some(css) = css {
             self.edit_theme(ui.ctx, theme, css)

@@ -978,5 +978,13 @@
  "Theme settings, zoom and performance": "Setările temei, zoom și performanță",
  "Theme settings": "Setările temei",
  "Reset theme settings": "Resetează setările temei",
- "Color from the cover": "Culoarea copertei"
+ "Color from the cover": "Culoarea copertei",
+ "No animations": "Fără animații",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Paginile, panourile, meniurile și luminile apar dintr-odată, fără să treacă una într-alta.",
+ "Window buttons in the top bar": "Butoanele ferestrei în bara de sus",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Fâșia de deasupra paginilor este a lor, dacă nu e deschis un panou în dreapta sau playerul mare.",
+ "Show on the page": "Arată pe pagină",
+ "Light in the corner": "Lumină în colț",
+ "Gradient background": "Fundal cu gradient",
+ "Lyrics in the panel": "Versurile în panou"
 }

@@ -35,6 +35,9 @@ pub struct Theme {
     pub flat: Option<Color>,
     /// Replaces bouncy springs with short, calm ones and turns off stretching.
     pub reduce_motion: bool,
+    /// Arrives at once: no spring is seen on its way, whatever it moves. For a listener who wants no
+    /// animations at all.
+    pub still: bool,
     /// Strengthens outlines and edges.
     pub increase_contrast: bool,
 
@@ -79,6 +82,7 @@ impl Default for Theme {
             reduce_transparency: false,
             flat: None,
             reduce_motion: false,
+            still: false,
             increase_contrast: false,
             regular: Material::REGULAR,
             clear: Material::CLEAR,

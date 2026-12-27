@@ -976,5 +976,13 @@
  "Theme settings, zoom and performance": "Theme-Einstellungen, Zoom und Leistung",
  "Theme settings": "Theme-Einstellungen",
  "Reset theme settings": "Theme-Einstellungen zurücksetzen",
- "Color from the cover": "Farbe aus dem Cover"
+ "Color from the cover": "Farbe aus dem Cover",
+ "No animations": "Keine Animationen",
+ "Pages, panels, menus and lights are there at once, without going over into one another.": "Seiten, Panels, Menüs und Lichter sind sofort da und gehen nicht ineinander über.",
+ "Window buttons in the top bar": "Fensterknöpfe in der oberen Leiste",
+ "The strip above the pages goes to them, unless a panel on the right or the big player is open.": "Der Streifen über den Seiten gehört ihnen, außer wenn rechts ein Panel oder der große Player offen ist.",
+ "Show on the page": "Auf der Seite zeigen",
+ "Light in the corner": "Licht in der Ecke",
+ "Gradient background": "Verlaufs-Hintergrund",
+ "Lyrics in the panel": "Songtext im Panel"
 }

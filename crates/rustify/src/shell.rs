@@ -68,6 +68,17 @@ fn inspector_width_for(saved: f32, usual: f32, max: f32) -> f32 {
 }
 
 impl Desk {
+    /// Nothing that moves is shown: the listener wants no animations at all, or the calmest ones.
+    /// What asks for a shorter motion asks this, so that turning off everything takes every one of them.
+    pub fn still(&self) -> bool {
+        self.extra.reduce || self.extra.no_motion
+    }
+    /// The buttons of the window lie in the bar of the app, which leaves the strip above the pages to them.
+    /// Only where nothing else is in that corner: a panel on the right and the big player have buttons of
+    /// their own there, and the sheet of Music brings its own line.
+    pub fn frame_in_bar(&self) -> bool {
+        self.extra.frame_in_bar && chrome::own_frame() && !css::apple() && !self.v.fullscreen && !self.v.expanded
+    }
     /// Closes the topmost thing, one per press.
     fn escape(&mut self, ctx: &mut Context) {
         if self.updater.visible() {
@@ -268,6 +279,14 @@ impl Desk {
         if skin == Skin::Glass {
             css::set_backdrop(self.extra.theme_choice("background") == "From the theme", true)
         }
+        // The corner light and the gradient belong to the glass, and a theme of the listener's own can ask
+        // for a flat window as well.
+        let glass = skin == Skin::Glass;
+        css::set_glow(!glass || self.extra.theme_switch("corner-glow"));
+        let asked = if glass && !self.extra.theme_switch("gradient") { 1. } else { 0. };
+        css::set_flat(asked.max(css::active().bg_flat.unwrap_or(0.)));
+        // The buttons of the window are drawn again by whoever has room for them.
+        chrome::set_bar(None);
         let from = Some((skin, css::active().sizes()));
         if self.v.look_from != from {
             // The first one is there already.
@@ -304,7 +323,10 @@ impl Desk {
         let (t, s) = (self.look, ctx.screen);
         let gap = t.gap;
         self.v.library_typing = false;
-        let top = if self.v.fullscreen { gap } else { chrome::top_inset(42.) };
+        // With the buttons of the window in the bar there is no strip above the pages. The panel on the right
+        // lies in the same corner as they do, so it keeps its strip.
+        let in_bar = self.frame_in_bar() && self.v.pane == Pane::None;
+        let top = if self.v.fullscreen { gap } else if in_bar { chrome::PULL } else { chrome::top_inset(42.) };
         let side_open = self.v.pane != Pane::None;
         if side_open {
             self.v.last_pane = self.v.pane;
@@ -328,7 +350,7 @@ impl Desk {
         let fold = slide(ctx, "library-fold", self.v.rail);
         let away = slide(ctx, "library-away", self.v.fullscreen && self.v.expanded);
         let expand = player_slide(ctx, self.v.expanded);
-        let lang_ease = if self.v.lang_at > 0. && !self.extra.reduce {
+        let lang_ease = if self.v.lang_at > 0. && !self.still() {
             let v = ((ctx.time - self.v.lang_at) / 0.34).clamp(0., 1.) as f32;
             if v < 1. {
                 ctx.request_repaint();
@@ -378,7 +400,13 @@ impl Desk {
         }
         if chrome > 0.001 {
             let right = page.right().min(if editing { free - gap - GUTTER } else { page.right() });
-            self.toolbar(ctx, rect(page.left(), top, right - page.left(), TOOLBAR), chrome, lang_alpha)
+            // The buttons of the window take the end of that line when they are in it.
+            let room = (right - page.left() - if in_bar { chrome::CONTROLS } else { 0. }).max(0.);
+            let line = rect(page.left(), top, room, TOOLBAR);
+            self.toolbar(ctx, line, chrome, lang_alpha);
+            if in_bar {
+                chrome::set_bar(Some(line))
+            }
         }
         if !alone {
             // The page ends below that line and dissolves there, so nothing runs into the search.
@@ -604,7 +632,7 @@ impl Desk {
                 ctx.request_repaint();
             }
         } else {
-            self.updater.show(ctx, self.extra.reduce);
+            self.updater.show(ctx, self.still());
         }
         self.dj_dismiss(ctx);
         self.drag_preview(ctx);

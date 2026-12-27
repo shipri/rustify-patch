@@ -96,6 +96,11 @@ impl Track {
     pub fn is_playable(&self) -> bool {
         self.playable
     }
+    /// How often it was played, when that says something. A song that never played says nothing, and neither
+    /// does one that the market does not offer, which was never here to play.
+    pub fn plays(&self) -> Option<u64> {
+        self.playcount.filter(|n| *n > 0 && self.playable)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -4390,6 +4395,15 @@ mod tests {
         assert_eq!(cards[0].art.pick(300).as_deref(), Some("https://img/artist"));
         assert_eq!(cards[1].uri, COLLECTION_TRACKS_URI);
         assert_eq!(cards[1].title, "Liked Songs");
+    }
+
+    #[test]
+    fn a_song_that_never_played_says_no_number() {
+        let song = |playable, playcount| Track { playable, playcount, ..Default::default() };
+        assert_eq!(song(true, Some(4)).plays(), Some(4));
+        assert_eq!(song(true, Some(0)).plays(), None, "a list of songs that were never played has no column");
+        assert_eq!(song(false, Some(4)).plays(), None, "a song the market does not offer was never played");
+        assert_eq!(song(true, None).plays(), None);
     }
 
     #[test]

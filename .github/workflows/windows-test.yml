@@ -61,7 +61,7 @@ jobs:
           path: dist/windows/*-windows-x86_64.exe
 
       # The log of a run is served from a host that cannot be reached from where this branch is watched, so
-      # what every command answered is written into a file on the branch instead, and into the summary.
+      # what every command answered is written into a file that is pushed to the branch, a step at a time.
       - name: Publish the test release
         continue-on-error: true
         shell: bash
@@ -71,14 +71,27 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -u
-          report=release-report.txt
-          say() { printf '%s\n' "$*" | tee -a "$report"; }
+          report=${REPORT_FILE:-release-report.txt}
           : > "$report"
+          say() { printf '%s\n' "$*" | tee -a "$report"; }
+          push() {
+            git add "$report"
+            git commit -q -m "What the test build said for ${SHA:0:7} [skip ci]" -- "$report" >/dev/null 2>&1 || true
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME" >/dev/null 2>&1 && say "pushed" || say "push failed"
+          }
+          on_exit() {
+            code=$?
+            say "step ends with $code"
+            push
+            exit 0
+          }
+          trap on_exit EXIT
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           name="Rustify-$version-windows-x86_64.exe"
           exe="dist/windows/$name"
           tag=windows-test
-          say "version $version, $exe there: $([ -f "$exe" ] && echo yes || echo no), size $(wc -c < "$exe" 2>/dev/null || echo 0)"
+          say "start: version $version, $exe there $([ -f "$exe" ] && echo yes || echo no), sha ${SHA:0:7}, repo $REPO, ref $GITHUB_REF_NAME"
+          push
           cat > test-notes.md <<NOTES
           A portable build of Rustify $version, from a branch that is not in a release yet, to try on Windows.
 
@@ -88,7 +101,6 @@ jobs:
 
           Built from commit ${SHA:0:7} on $(date -u '+%Y-%m-%d %H:%M') UTC.
           NOTES
-          say "auth: $(gh auth status 2>&1 | tr '\n' ' ')"
           out=$(gh release view "$tag" --repo "$REPO" --json tagName 2>&1); code=$?
           say "view $code: $out"
           if [ "$code" -eq 0 ]; then
@@ -98,11 +110,4 @@ jobs:
             out=$(gh release create "$tag" "$exe" --repo "$REPO" --title 'Windows test build' --notes-file test-notes.md --prerelease --target "$SHA" 2>&1); say "create $?: $out"
           fi
           say "releases now: $(gh release list --repo "$REPO" 2>&1 | tr '\n' ' ')"
-          url="https://github.com/$REPO/releases/download/$tag/$name"
-          echo "Portable Windows build of ${SHA:0:7}: $url" >> "$GITHUB_STEP_SUMMARY"
-          # Where it can be read from anywhere, whatever the run says.
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add "$report"
-          git commit -q -m "What the Windows test build said for ${SHA:0:7} [skip ci]" -- "$report" || true
-          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME" 2>&1 | tail -2
+          echo "Portable Windows build of ${SHA:0:7}: https://github.com/$REPO/releases/download/$tag/$name" >> "$GITHUB_STEP_SUMMARY"

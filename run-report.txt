@@ -10,13 +10,13 @@ Rustify: the settings are being read
 Rustify: the window is being opened
 Rustify: the first frame is drawn, 0 ms of it
 --- startup: C:\Users\runneradmin\AppData\Local\rustify\startup.log
-1798384973 the program started
-1798384973 words ready, data in C:\Users\runneradmin\AppData\Local\rustify
-1798384973 this is the player, not setup
-1798384973 no other copy is running, this one is on its own
-1798384973 the settings are being read
-1798384973 the window is being opened
-1798384975 the first frame is drawn, 0 ms of it
+1798385289 the program started
+1798385289 words ready, data in C:\Users\runneradmin\AppData\Local\rustify
+1798385289 this is the player, not setup
+1798385289 no other copy is running, this one is on its own
+1798385289 the settings are being read
+1798385289 the window is being opened
+1798385293 the first frame is drawn, 0 ms of it
 --- crash: C:\Users\runneradmin\AppData\Local\rustify\crash.log
 nothing was written
 --- startup error: C:\Users\runneradmin\AppData\Local\rustify\startup-error.log

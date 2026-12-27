@@ -60,50 +60,49 @@ jobs:
           name: Rustify-windows-portable
           path: dist/windows/*-windows-x86_64.exe
 
-      # It says what every command answered, in annotations, because the log of a run cannot be read from
-      # outside GitHub. Failing here does not fail the build: the portable file is already there.
+      # The log of a run is served from a host that cannot be reached from where this branch is watched, so
+      # what every command answered is written into a file on the branch instead, and into the summary.
       - name: Publish the test release
         continue-on-error: true
-        shell: pwsh
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
           REPO: ${{ github.repository }}
         run: |
-          $ErrorActionPreference = 'Continue'
-          $report = [System.Collections.Generic.List[string]]::new()
-          function Note([string] $text) { $report.Add(($text -replace "`r?`n", ' / ')) }
-          try {
-            $version = (Select-String '^version = "([^"]+)"' Cargo.toml).Matches[0].Groups[1].Value
-            $name = "Rustify-$version-windows-x86_64.exe"
-            $exe = "dist/windows/$name"
-            Note "version $version, file there $([bool](Test-Path $exe))"
-            $mb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
-            $short = $env:SHA.Substring(0, 7)
-            $tag = 'windows-test'
-            $notes = @(
-              "A portable build of Rustify $version, from a branch that is not in a release yet, to try on Windows.",
-              "",
-              "- One file and no installer: $name ($mb MB). Double-click it.",
-              "- It is not signed, so Windows SmartScreen asks once: More info, then Run anyway.",
-              "- It keeps its settings where the installed version does, and can lie next to it.",
-              "",
-              "Built from commit $short on $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm')) UTC."
-            )
-            Set-Content -Path test-notes.md -Value $notes -Encoding utf8
-            $out = (gh release view $tag --repo $env:REPO --json tagName 2>&1 | Out-String).Trim()
-            Note "view $($LASTEXITCODE): $out"
-            if ($LASTEXITCODE -eq 0) {
-              (gh release edit $tag --repo $env:REPO --title 'Windows test build' --notes-file test-notes.md --prerelease 2>&1 | Out-String).Trim() | ForEach-Object { Note "edit: $_" }
-              (gh release upload $tag $exe --clobber --repo $env:REPO 2>&1 | Out-String).Trim() | ForEach-Object { Note "upload $($LASTEXITCODE): $_" }
-            } else {
-              (gh release create $tag $exe --repo $env:REPO --title 'Windows test build' --notes-file test-notes.md --prerelease --target $env:SHA 2>&1 | Out-String).Trim() | ForEach-Object { Note "create $($LASTEXITCODE): $_" }
-            }
-            $url = "https://github.com/$($env:REPO)/releases/download/$tag/$name"
-            Write-Output "Portable Windows build: $url"
-            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Portable Windows build of $short: $url"
-          } catch {
-            Note "exception: $($_.Exception.Message)"
-          }
-          foreach ($line in $report) { Write-Output "::warning::$line" }
-          $report | ForEach-Object { Write-Output $_ }
+          set -u
+          report=release-report.txt
+          say() { printf '%s\n' "$*" | tee -a "$report"; }
+          : > "$report"
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          name="Rustify-$version-windows-x86_64.exe"
+          exe="dist/windows/$name"
+          tag=windows-test
+          say "version $version, $exe there: $([ -f "$exe" ] && echo yes || echo no), size $(wc -c < "$exe" 2>/dev/null || echo 0)"
+          cat > test-notes.md <<NOTES
+          A portable build of Rustify $version, from a branch that is not in a release yet, to try on Windows.
+
+          - One file and no installer: $name. Double-click it.
+          - It is not signed, so Windows SmartScreen asks once: More info, then Run anyway.
+          - It keeps its settings where the installed version does, and can lie next to it.
+
+          Built from commit ${SHA:0:7} on $(date -u '+%Y-%m-%d %H:%M') UTC.
+          NOTES
+          say "auth: $(gh auth status 2>&1 | tr '\n' ' ')"
+          out=$(gh release view "$tag" --repo "$REPO" --json tagName 2>&1); code=$?
+          say "view $code: $out"
+          if [ "$code" -eq 0 ]; then
+            out=$(gh release edit "$tag" --repo "$REPO" --title 'Windows test build' --notes-file test-notes.md --prerelease 2>&1); say "edit $?: $out"
+            out=$(gh release upload "$tag" "$exe" --clobber --repo "$REPO" 2>&1); say "upload $?: $out"
+          else
+            out=$(gh release create "$tag" "$exe" --repo "$REPO" --title 'Windows test build' --notes-file test-notes.md --prerelease --target "$SHA" 2>&1); say "create $?: $out"
+          fi
+          say "releases now: $(gh release list --repo "$REPO" 2>&1 | tr '\n' ' ')"
+          url="https://github.com/$REPO/releases/download/$tag/$name"
+          echo "Portable Windows build of ${SHA:0:7}: $url" >> "$GITHUB_STEP_SUMMARY"
+          # Where it can be read from anywhere, whatever the run says.
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$report"
+          git commit -q -m "What the Windows test build said for ${SHA:0:7} [skip ci]" -- "$report" || true
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME" 2>&1 | tail -2

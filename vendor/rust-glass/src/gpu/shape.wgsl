@@ -33,27 +33,6 @@ const WAVES: u32 = 8u;
 // An image that leans in space. color2 is how far around both axes, the distance of the eye and the light.
 const LEANING: u32 = 9u;
 
-fn bicubic_image(uv: vec2f, lod: u32, base: vec2u) -> vec4f {
-    let dim = vec2f(max(base >> vec2u(lod), vec2u(1u)));
-    let x = uv * dim - 0.5;
-    let f = fract(x);
-    let i = floor(x);
-    let w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0;
-    let w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0;
-    let w3 = f * f * f / 6.0;
-    let w2 = 1.0 - w0 - w1 - w3;
-    let g0 = w0 + w1;
-    let g1 = w2 + w3;
-    let h0 = (i - 0.5 + w1 / g0) / dim;
-    let h1 = (i + 1.5 + w3 / g1) / dim;
-    let fl = f32(lod);
-    let a = textureSampleLevel(image, samp, vec2f(h0.x, h0.y), fl);
-    let b = textureSampleLevel(image, samp, vec2f(h1.x, h0.y), fl);
-    let c = textureSampleLevel(image, samp, vec2f(h0.x, h1.y), fl);
-    let d = textureSampleLevel(image, samp, vec2f(h1.x, h1.y), fl);
-    return mix(mix(d, c, g0.x), mix(b, a, g0.x), g0.y);
-}
-
 // Same palette and resting curves as the software wallpaper. Only the
 // wave geometry and the position of the highlights change over time.
 fn waves(uv: vec2f, dark: f32, m: vec4f, pixel: vec2f) -> vec3f {
@@ -154,11 +133,11 @@ fn soft_image(s: Shape, p: vec2f, uv: vec2f) -> vec4f {
         let a = s.color.a * clip_coverage(s.clip, p) * mask_coverage(s.mask, p);
         return vec4f(s.color.rgb * a, a);
     }
-    let base = textureDimensions(image);
+    let base = vec2f(textureDimensions(image));
     let bt = clamp((v - s.color2.z) / max(1.0 - s.color2.z, 0.001), 0.0, 1.0);
     // Smooth progressive blur curve matching the stepped hero blur without banding.
     let r_px = max(s.color2.x, s.color2.y * pow(bt, 1.25));
-    let texels = abs(s.uv.zw - s.uv.xy) * vec2f(base);
+    let texels = abs(s.uv.zw - s.uv.xy) * base;
     let ratio = max(texels.x / size.x, texels.y / size.y);
     var t: vec4f;
     if (r_px < 0.35) {
@@ -173,22 +152,12 @@ fn soft_image(s: Shape, p: vec2f, uv: vec2f) -> vec4f {
             t = textureSampleLevel(image, samp, uv, 0.0);
         }
     } else {
-        let max_lod_u = 31u - countLeadingZeros(max(base.x, base.y));
-        let max_lod = f32(max_lod_u);
+        let max_lod = max(floor(log2(max(base.x, base.y))), 0.0);
         let lod = clamp(log2(max(ratio, 0.001) * (1.0 + r_px * 0.95)), 0.0, max_lod);
-        if (G.quality > 1.5) {
-            t = textureSampleLevel(image, samp, uv, lod);
-        } else {
-            let l0 = u32(floor(lod));
-            let l1 = min(l0 + 1u, max_lod_u);
-            let frac = lod - f32(l0);
-            let a = select(bicubic_image(uv, l0, base), textureSampleLevel(image, samp, uv, 0.0), l0 == 0u);
-            if (frac < 0.02 || l0 == l1) {
-                t = a;
-            } else {
-                t = mix(a, bicubic_image(uv, l1, base), frac);
-            }
-        }
+        let q = (s.uv.zw - s.uv.xy) / size * 0.35;
+        let r = vec2f(q.x, -q.y);
+        t = (textureSampleLevel(image, samp, uv + q, lod) + textureSampleLevel(image, samp, uv - q, lod)
+            + textureSampleLevel(image, samp, uv + r, lod) + textureSampleLevel(image, samp, uv - r, lod)) * 0.25;
     }
     var rgb = t.rgb;
     let scrim_h = s.radius.x;

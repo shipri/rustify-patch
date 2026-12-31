@@ -1041,8 +1041,11 @@ pub struct Renderer {
     queue: wgpu::Queue,
     /// Format of the scene and of the backdrops made of it.
     scene_format: wgpu::TextureFormat,
+    /// Shaders kept for the soft image pipeline, which is made when first needed.
+    shaders: Shaders,
     shape_pipe: wgpu::RenderPipeline,
-    soft_pipe: wgpu::RenderPipeline,
+    /// Made on first use: older AMD drivers crash while compiling the soft image shader.
+    soft_pipe: Option<wgpu::RenderPipeline>,
     clear_pipe: wgpu::RenderPipeline,
     glass_pipe: wgpu::RenderPipeline,
     half_pipe: wgpu::RenderPipeline,
@@ -1200,19 +1203,19 @@ fn pipe(
     pipeline
 }
 
-/// The pipelines that draw into the scene, whose format they have: shapes, soft images, the clear
-/// color, glass, blur and the copy of what lies still. `layouts` are those of shapes, glass and blur.
+/// The pipelines that draw into the scene, whose format they have: shapes, the clear color, glass,
+/// blur and the copy of what lies still. `layouts` are those of shapes, glass and blur. The soft
+/// image pipeline is made separately, when a soft image is first drawn.
 fn scene_pipes(
     device: &wgpu::Device,
     s: &Shaders,
     [shape, glass, blur]: &[wgpu::PipelineLayout; 3],
     format: wgpu::TextureFormat,
-) -> [wgpu::RenderPipeline; 6] {
+) -> [wgpu::RenderPipeline; 5] {
     use wgpu::PrimitiveTopology::{TriangleList, TriangleStrip};
     let over = Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING);
     [
         pipe(device, "shape", shape, &s.shape, ("vs", "fs"), TriangleStrip, format, over, false),
-        pipe(device, "shape soft", shape, &s.shape, ("vs", "fs_soft"), TriangleStrip, format, over, false),
         // Takes the place of what was there, for the clear color.
         pipe(device, "clear", shape, &s.shape, ("vs", "fs"), TriangleStrip, format, None, false),
         pipe(device, "glass", glass, &s.glass, ("vs", "fs"), TriangleStrip, format, over, false),
@@ -1309,7 +1312,7 @@ impl Renderer {
             pipe_layout(&device, &[&glass_layout, &backdrop_layout]),
             pipe_layout(&device, &[&blur_layout]),
         ];
-        let [shape_pipe, soft_pipe, clear_pipe, glass_pipe, blur_pipe, bed_pipe] =
+        let [shape_pipe, clear_pipe, glass_pipe, blur_pipe, bed_pipe] =
             scene_pipes(&device, &shaders, &layouts, scene_format);
         use wgpu::PrimitiveTopology::{TriangleList, TriangleStrip};
         let half_pipe = pipe(
@@ -1409,8 +1412,9 @@ impl Renderer {
             device,
             queue,
             scene_format,
+            shaders,
             shape_pipe,
-            soft_pipe,
+            soft_pipe: None,
             clear_pipe,
             glass_pipe,
             half_pipe,
@@ -2153,8 +2157,14 @@ impl Renderer {
             pipe_layout(&self.device, &[&self.glass_layout, &self.backdrop_layout]),
             pipe_layout(&self.device, &[&self.blur_layout]),
         ];
-        [self.shape_pipe, self.soft_pipe, self.clear_pipe, self.glass_pipe, self.blur_pipe, self.bed_pipe] =
-            scene_pipes(&self.device, &Shaders::new(&self.device), &layouts, format);
+        let [shape_pipe, clear_pipe, glass_pipe, blur_pipe, bed_pipe] =
+            scene_pipes(&self.device, &self.shaders, &layouts, format);
+        self.shape_pipe = shape_pipe;
+        self.clear_pipe = clear_pipe;
+        self.glass_pipe = glass_pipe;
+        self.blur_pipe = blur_pipe;
+        self.bed_pipe = bed_pipe;
+        self.soft_pipe = None;
         self.targets = None;
         self.bed = Bed::default();
         self.damage.valid = false;
@@ -2164,6 +2174,28 @@ impl Renderer {
     #[cfg(target_os = "macos")]
     pub fn has_scene_alpha(&self) -> bool {
         self.scene_format == CLEAR_FORMAT
+    }
+
+    /// Makes the soft image pipeline. Older AMD drivers crash while compiling its shader, so
+    /// pages that never draw a soft image do not ask them to.
+    fn ensure_soft_pipe(&mut self) {
+        if self.soft_pipe.is_some() {
+            return;
+        }
+        let layout = pipe_layout(&self.device, &[&self.shape_layout, &self.atlas_layout, &self.image_layout]);
+        let over = Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING);
+        let p = pipe(
+            &self.device,
+            "shape soft",
+            &layout,
+            &self.shaders.shape,
+            ("vs", "fs_soft"),
+            wgpu::PrimitiveTopology::TriangleStrip,
+            self.scene_format,
+            over,
+            false,
+        );
+        self.soft_pipe = Some(p);
     }
 
     /// Draws shapes, switching to the soft image pipeline for their kind.
@@ -2185,7 +2217,7 @@ impl Renderer {
             let want = if soft { 3 } else { 1 };
             if *mode != want {
                 *mode = want;
-                rp.set_pipeline(if soft { &self.soft_pipe } else { &self.shape_pipe });
+                rp.set_pipeline(if soft { self.soft_pipe.as_ref().expect("soft image pipeline") } else { &self.shape_pipe });
                 rp.set_bind_group(0, &self.shape_group, &[]);
                 rp.set_bind_group(1, &self.atlas_group, &[]);
             }
@@ -2210,6 +2242,9 @@ impl Renderer {
         w: u32,
         h: u32,
     ) {
+        if data.shapes.iter().any(|s| s.kind == SOFT_IMAGE) {
+            self.ensure_soft_pipe();
+        }
         if self.found.is_none() {
             self.changed(data, w, h);
         }
